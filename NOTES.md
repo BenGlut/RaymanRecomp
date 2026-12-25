@@ -8,7 +8,7 @@
 - Folders: RAY, VIDEO, MUS1, MUS2, MUS3.
 
 ## Code: only the boot program (read from the disc, 2026-12-25; to confirm at run time)
-- `python3 tools/study/scan_code.py`: MIPS code in SLES_000.49 only (1819 `jr ra`). Every other file has none, except two chance matches in VIDEO/TABLES.VLC.
+- `python3 tools/study/scan_code.py ISO/*.cue`: MIPS code in SLES_000.49 only (1819 `jr ra`). Every other file has none, except two chance matches in VIDEO/TABLES.VLC.
 - No BIOS Exec or LoadExec. So no overlays: no `overlay_region_floor`, no `aot/overlays.json`. The interpreter count should be zero.
 - The program's own file table (246 rows, about 0x801C3000 to 0x801C6700) gives the load addresses: RAY.XXX 0x80010000, world files 0x800587AC,
   backgrounds 0x800627D4, TABLES.VLC 0x800A0000, 81 maps 0x800A4FD4, INI 0x800D0000. The levels are data stacked below the program.

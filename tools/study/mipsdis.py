@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Minimal MIPS I disassembler. usage: mipsdis.py <file> <file_base_hex> <start_hex> <count>
-file_base = RAM address of file offset 0. start = RAM address."""
-import sys, struct
+"""mipsdis.py <program> <start hex> <count> [--base 0x...]: MIPS I disassembler (no GTE names). start = RAM address.
+<program> is a PS-X EXE, or an overlay with its load address in --base."""
+import os, sys
 R=['zero','at','v0','v1','a0','a1','a2','a3','t0','t1','t2','t3','t4','t5','t6','t7','s0','s1','s2','s3','s4','s5','s6','s7','t8','t9','k0','k1','gp','sp','fp','ra']
 def s16(x): return x-0x10000 if x&0x8000 else x
 def dis(w,pc):
@@ -36,11 +36,12 @@ def dis(w,pc):
     if op in m: return f'{m[op]} {r(rt)},{s16(im)}({r(rs)})'
     return f'.word 0x{w:08x}'
 def main():
-    f,base,start,cnt=sys.argv[1],int(sys.argv[2],16),int(sys.argv[3],16),int(sys.argv[4])
-    d=open(f,'rb').read()
-    for i in range(cnt):
-        a=start+4*i; o=a-base
-        if o<0 or o+4>len(d): break
-        w=struct.unpack_from('<I',d,o)[0]
-        print(f'{a:08x}: {w:08x}  {dis(w,a)}')
-if __name__=='__main__': main()
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from psxfile import Exe, take_base
+    base = take_base(sys.argv)
+    if len(sys.argv) < 4: raise SystemExit(__doc__)
+    e = Exe(sys.argv[1], base); start = int(sys.argv[2], 16)
+    for a in range(start, start + 4 * int(sys.argv[3]), 4):
+        k = (a - e.base) // 4
+        if 0 <= k < len(e.words): print(f'{a:08x}: {e.words[k]:08x}  {dis(e.words[k], a)}')
+if __name__ == '__main__': main()
