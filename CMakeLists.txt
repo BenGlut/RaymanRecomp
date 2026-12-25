@@ -1,0 +1,34 @@
+# Rayman (Europe, SLES-00049): self-compile setup host on the kit framework.
+# The game C comes from the player's own disc (psxrecomp_cli.py generate) and is never committed.
+cmake_minimum_required(VERSION 3.20)
+set(PSXRECOMP_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/psxrecomp" CACHE PATH "Path to psxrecomp")
+if(NOT EXISTS "${PSXRECOMP_ROOT}/runtime/runtime.cmake")
+    message(FATAL_ERROR "psxrecomp is missing. Run: git submodule update --init --recursive")
+endif()
+
+project(Rayman LANGUAGES C CXX)
+
+set(PSX_SETUP_WIZARD ON CACHE BOOL
+    "First-run setup wizard + Generate & rebuild in the launcher" FORCE)
+include("${PSXRECOMP_ROOT}/runtime/runtime.cmake")
+
+# No GAME_OVERLAY_STATIC_C: all the code of the game is in the boot program (NOTES.md).
+psxrecomp_add_game_runtime(psx-runtime
+    PRELOADED_MODS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/mods/preloaded"
+    ENABLE_SETUP_WIZARD
+    WINDOW_TITLE "Rayman"
+    EXE_NAME "Rayman"
+    DEFAULT_GAME_CONFIG_PATH "game.toml"
+    MAX_PLAYERS 1
+    APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/psxrecomp.ico"
+    GEN_MARKER "generated/SLES_000.49_dispatch.c"
+    GEN_FULL_GLOB "generated/SLES_000.49_full_*.c"
+    CODEGEN_SETUP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/codegen_setup.c"
+)
+
+foreach(_cfg game.toml game_options.toml)
+    add_custom_command(TARGET psx-runtime POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/${_cfg}" "$<TARGET_FILE_DIR:psx-runtime>/${_cfg}"
+        VERBATIM)
+endforeach()

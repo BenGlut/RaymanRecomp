@@ -1,0 +1,42 @@
+# Draft: this game is not on the site. Nothing was built or played yet; every "untested" and "Not tested yet" below is to be replaced by a measure.
+schema = 1
+id = "rayman"
+name = "Rayman Recompiled"
+original = "Rayman"
+year = 1995
+serial = "SLES-00049"
+region = "Europe (PAL)"
+languages = ["en", "fr", "de"]
+summary = "The 2D platform game, built on your computer from your own disc."
+saves = "saves or build-release/saves"
+after_build = ["Confirm BIOS and Disc", "PLAY"]
+
+[image]
+cue = 1
+bin = 51
+chd = false
+note = "Keep all 51 .bin files beside the .cue: tracks 2 to 51 are the music."
+
+[exe]
+macos = "Rayman"
+windows = "Rayman.exe"
+linux = "Rayman"
+
+[tools]
+macos = ["xcode-select --install", "brew install cmake ninja python"]
+windows = []
+linux = ["cmake", "ninja", "python3 (3.11 or newer)", "gcc/g++ or clang"]
+
+[build]
+time = ""
+memory = ""
+measured_on = ""
+
+[systems]
+macos = "untested"
+windows = "untested"
+linux = "untested"
+
+[[status]]
+area = "The whole game"
+state = "Not tested yet"
