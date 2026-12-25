@@ -95,3 +95,8 @@ starvation_dump.jsonl
 /ISO/
 /logs/
 /saves*/
+
+# Local work folders
+/work/
+/saves-test/
+*.sbi

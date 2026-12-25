@@ -1,0 +1,25 @@
+#!/bin/bash
+# run.sh <build folder> <script.py> [arguments]: start the game hidden and silent on port 4374 with its own memory cards, run the script, stop the game.
+# A game run is heavy: tools/heavy_lock.sh rayman-first tools/run/run.sh build-release tools/run/first_run.py
+# Started over SSH the game may get no window: it is then started again with --headless. The pictures come from the game's video memory, and it runs
+# as fast as it can: no speed measured there counts. GAME_WINDOW=--headless asks for that at once.
+source "$(dirname "$0")/env.sh"; DIR="$1"; SCRIPT="$2"; shift 2; mkdir -p logs/shots saves-test
+export SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy PSX_DEBUG_SERVER=1 PSX_INTERNAL_RESOLUTION=native PSX_SUPERSAMPLE=1.0 PSX_AA_MODE=off
+listening() { lsof -nP -iTCP:4374 -sTCP:LISTEN >/dev/null 2>&1; }
+listening && { echo "port 4374 is in use"; exit 1; }
+CUE="$(ls ISO/*.cue | head -1)"; G=""; trap '[ -n "$G" ] && { kill $G 2>/dev/null; wait $G 2>/dev/null; }' EXIT
+start() {                                   # 0 = the game runs and its debug server listens
+  echo "window: $1"
+  ( cd "$DIR" && exec ./Rayman --no-launcher "$1" --game game.toml --disc "$W/$CUE" --memcard-dir "$W/saves-test" --debug-port 4374 ) > logs/game.log 2>&1 &
+  G=$!
+  for _ in $(seq 120); do listening && return 0; kill -0 $G 2>/dev/null || return 1; sleep 0.5; done
+  return 1
+}
+MODE="${GAME_WINDOW:---hidden-window}"
+if ! start "$MODE"; then
+  echo "the game did not start:"; tail -5 logs/game.log; cp logs/game.log logs/game-first-try.log
+  [ "$MODE" = --headless ] && exit 1
+  kill $G 2>/dev/null; wait $G 2>/dev/null; start --headless || { tail -20 logs/game.log; exit 1; }
+fi
+"$PY" "$SCRIPT" "$@"; RC=$?
+tail -20 logs/game.log; exit $RC

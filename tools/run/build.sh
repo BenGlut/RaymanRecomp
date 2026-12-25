@@ -1,8 +1,10 @@
 #!/bin/bash
-# build.sh: the program, in build-release/. Heavy: start it with tools/heavy_lock.sh ray-build tools/run/build.sh
+# build.sh [measure]: the program, in build-release/. Heavy: start it with tools/heavy_lock.sh rayman-build tools/run/build.sh
+# measure: a second, slower program in build-measure/, whose debug server counts calls (tools/run/measure.py needs it).
 set -eo pipefail
-cd "$(dirname "$0")/../.."; mkdir -p logs
-export CMAKE_BUILD_PARALLEL_LEVEL=4; T=$(date +%s)
-python3 psxrecomp/psxrecomp_cli.py rebuild --config game.toml --project-root . --build-dir build-release --exe-basename Rayman --no-pgo --no-toolchain-download 2>&1 | tee logs/build.log | tail -40
-[ "$(stat -f %m build-release/Rayman)" -ge "$T" ] || { echo "build-release/Rayman is not new" >&2; exit 1; }
+source "$(dirname "$0")/env.sh"
+DIR=build-release; EXTRA=("--cmake-extra=-DPython3_EXECUTABLE=$PY"); [ "$1" = measure ] && { DIR=build-measure; EXTRA+=(--cmake-extra=-DPSX_DEBUG_TOOLS=ON); }
+T=$(date +%s)
+"$PY" psxrecomp/psxrecomp_cli.py rebuild --config game.toml --project-root . --build-dir $DIR --exe-basename Rayman --no-pgo --no-toolchain-download "${EXTRA[@]}" 2>&1 | tee logs/$DIR.log | tail -40
+[ "$(stat -f %m $DIR/Rayman)" -ge "$T" ] || { echo "$DIR/Rayman is not new" >&2; exit 1; }
 echo "BUILD done"

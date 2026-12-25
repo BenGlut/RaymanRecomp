@@ -21,6 +21,8 @@ The main loop (decompilation, `DO_MAIN_LOOP`) waits for one VBlank each turn and
 - `PS1_PlayMusic` (0x80136784): CdlSetmode 0x07 (CD audio, autopause, position reports), Setloc from its own table of positions, Play.
 - The loop, the early restart and the fade-out rely on the drive's **position reports** (`PS1_CdReadyCallback`, 0x801351B8) and on the end-of-track signal.
 - psxrecomp has all of it: Play, a report every 10 sectors, autopause, volume. It reads the `.cue` with one file per track and refuses the disc if one is missing.
+- **Track 2 is the first sound of the game**: a jingle of about 11 s (GENE.RAW) on the first screen (0x801A45C4 calls `start_cd(0, 7)`, 0x80136CB4). The game
+  waits for its end signal (flag 0x801CE3C8) before it goes on, so without CD audio it would stop there.
 - GTA does nothing special for its 10 tracks. Rayman leans more on reports, so a track's loop and fade need their own test.
 
 ## Addresses (European program; names from RayCarrot/rayman-ps1-modding, MIT)
@@ -40,4 +42,4 @@ with its neighbours from the map, or seams show. Tile colour tables change with 
 - https://github.com/rayman-decomp/rayman-ps1-decomp (CC0, US version; moved from fuerchter) and https://github.com/RayCarrot/rayman-ps1-modding (MIT).
 
 ## Limits
-Nothing published. The disc and anything taken from it never leave this Mac.
+Nothing published. The disc and anything taken from it stay on the owner's two Macs (this one and the Mac mini that builds).

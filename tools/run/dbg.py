@@ -14,6 +14,18 @@ def call(cmd, tcp_port=4374, **kw):  # 'port' is a server field (pad port), not 
         if not c: break
         buf += c
     s.close(); return json.loads(buf)
+def frames(n):
+    """Wait until the game made n more VBlanks: the same time for the game whether it is paced or runs as fast as it can."""
+    import time
+    end = call('frame')['frame'] + n; limit = time.time() + 5 + n / 5
+    while call('frame')['frame'] < end:
+        if time.time() > limit: raise SystemExit('FAILED: the game stands still')
+        time.sleep(0.01)
+def picture(path):
+    """What the window shows, or without a window what the game's video memory holds."""
+    if not call('present_shot', path=path).get('ok'):
+        r = call('screenshot_file', path=path)
+        if not r.get('ok'): raise SystemExit(f'FAILED: no picture: {r}')
 if __name__ == '__main__':
     kw = {}
     for a in sys.argv[2:]:
