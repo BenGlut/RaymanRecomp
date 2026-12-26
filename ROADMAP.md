@@ -1,10 +1,10 @@
 # Roadmap
 
-State on 2026-12-26: version 0.2.0 is released, 0.2.1 corrects its HD pictures. A script played it; no person has yet.
+State on 2026-12-26: version 0.2.1 is released. A script played it; no person has yet.
 
 ## Proven, with where and how
 
-"Kit" is the macOS kit made by GitHub from commit 9f3575f, set up from the disc through its own window. Mac mini M4 and MacBook Pro M1, macOS.
+"Kit" alone is the macOS kit of 0.1.0, made by GitHub from commit 9f3575f, set up from the disc through its own window. Mac mini M4 and MacBook Pro M1, macOS.
 
 | What | Where |
 |---|---|
@@ -27,14 +27,18 @@ State on 2026-12-26: version 0.2.0 is released, 0.2.1 corrects its HD pictures. 
 | Speed with that pack, 4x, 4 minutes of random play in level 1-1: 49.75 pictures a second (slowest half minute 49.74), 0 sound gaps; memory 2.1 GB, 0.8 GB without | Mac mini, hidden window |
 | 30 minutes of random play in level 1-1 with HD on, both passes, 4x, on the real sound device at volume zero: 49.75 pictures a second (slowest half minute 49.71), 0 sound gaps, 0 unknown code, memory 2.2 GB at the end | kit of GitHub run 51952312561, Mac mini M4, hidden window; up to three other games ran beside it, no build |
 | French and German: language menu, map, first level, pause | Mac mini, played by a script |
+| 0.2.1, HD counted in the running game, one level after the other as a player meets them: 81 levels, in 70 every textured draw is HD; the lowest has 94.7 %. Rain and snow are HD. Nothing that the game draws falls on a place left empty in the pack: 0 of 6609 rectangles | program built from source, 4x, Mac mini, the level written in memory, a few steps in each |
+| 0.2.1: all 1010 HD pictures are loaded before the game starts, 491.6 MiB of 512; memory 1.7 to 2.2 GB | the same run |
+| 0.2.1 set up from the disc (210 s), then its HD pack made with the download of the AI program (480 s, 1010 pictures, 300 MB); levels 1-1 to 1-12: 872866 of 872866 draws HD | kit of GitHub run 52009107684, MacBook Pro M1, hidden window |
 
 An earlier run of 30 minutes, with large builds beside it on the same Mac, had 40 sound gaps in four moments.
 The first run of 30 minutes with HD on failed: 21 sound gaps, the longest 0.26 s, and a slowest half minute of 46.22. One came from the test itself, which stopped the game to
 read its memory; the other 20 began when another project's tests started on the same Mac (load 18.9), after 22 minutes without one. The second run, above, had no build beside it.
-The Windows kit was unpacked and its program and tools started on a clean Windows, without a disc. For 0.2.0 the HD tool also ran there and on Linux, on a made-up picture.
+The Windows kit was unpacked and its program and tools started on a clean Windows, without a disc, for each version. Since 0.2.0 the HD tool also runs there on a made-up picture; for 0.2.0 on Linux too.
 
 ## Not tested
 
+0.2.1: 30 minutes at normal speed with its larger pack in memory.
 Everything after the start of level 1-2, except the start of Bongo Hills; the ending, passwords of the other places, French and German after the start of level 1-1, saves made on the way, a real gamepad, the game on Windows and on Linux.
 
 ## Next, in this order
@@ -53,5 +57,4 @@ Studies, without a date:
 
 - HD for the backgrounds and the full-screen pictures: the game writes them straight into the picture on screen, so psxrecomp must learn it first.
   It looks possible: the first level sends its backdrop in blocks, 15312 of them with only 28 different contents, and psxrecomp already computes a signature of each.
-- HD memory: 740 of the 1001 pictures are loaded before the game starts (the framework stops at 512 MB); the others may show the original for a moment.
 - 16:9 is not planned: this is a 2D game, and what is outside the picture may not be drawn at all.
