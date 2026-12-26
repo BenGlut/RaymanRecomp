@@ -4,7 +4,7 @@ Words of a plan: 60 = wait 60 frames; X4 = hold Cross 4 frames, then 2 frames fr
 save1 load1 = save state, slot 1; until:menu=1:3000:X = press X every 40 frames until the value is reached (or fail after 3000 frames);
 R+X?fx>450 = hold both, frame by frame, until the feet are past 450 (any value printed by log, > < = !; etat 2 = in the air);
 @start = the plan in tools/run/plans/start.txt (# starts a remark); is:level=2 = stop with an error if it is not so;
-log = print the values; objects = list the level's objects; map = the level's blocks as text; dump:1, dump:0 = keep each picture that the game draws in the texture pack's folder dumps (needs a pack);
+log = print the values; objects = list the level's objects; map = the level's blocks as text; on the world map go:2.5 = the first place leads to world 2, level 5; in a level level:5 = go to level 5 of this world, level:0 = to the map; vram:x = the video memory to logs/x.vram; dump:1, dump:0 = keep each picture that the game draws in the texture pack's folder dumps (needs a pack);
 music:300 = 300 frames, with each piece of music: track, from and to in seconds, seconds heard; password:4 = type the password that opens the map up to place 4 (Bongo Hills); fade:200 = the CD volume every 5 frames; quiet:200 = is there any sound? wav:name = the last sound (needs build.sh measure). Buttons: X O Q(square) T U D L R S(start) E(select) L1 L2 R1 R2."""
 import glob, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -107,6 +107,17 @@ def connect():
     r = call('pause')
     if not r.get('ok'): sys.exit(f'FAILED: {r} (PSX_X_DEBUG_PAUSE=1 is missing)')
 old = {}
+def go_to(world, level):                    # the first place of the map leads to this level: write it on the map, then press X
+    for o, v in ((10, world), (11, level)): call('write_ram', addr=hex(0x801C281C + o), val=hex(v))
+def level_now(n):                           # in a level: the game goes to level n of this world; 0 = back to the map
+    call('write_ram', addr='0x801E6070', val=hex(n)) if n else None; call('write_ram', addr='0x801FC6B0' if n else '0x801FD280', val='1')
+def video_memory(name):                          # the video memory, 1024 x 512, 2 bytes a dot
+    b = bytearray(1024 * 512 * 2)
+    for y in range(0, 512, 128):
+        for x in range(0, 1024, 128):
+            d = bytes.fromhex(call('vram_peek', x=x, y=y, w=128, h=128)['hex'])      # high byte first
+            for r in range(128): at = ((y + r) * 1024 + x) * 2; q = d[r * 256:r * 256 + 256]; b[at:at + 256:2] = q[1::2]; b[at + 1:at + 257:2] = q[::2]
+    open(f'{W}/logs/{name}.vram', 'wb').write(b)
 def log(always=False):
     global old
     s = state(); d = {k: v for k, v in s.items() if v != old.get(k) and k not in ('reports', 'xmap', 'ymap', 'x', 'y', 'etat', 'sub', 'cmdind')}
@@ -130,6 +141,9 @@ def run(plan):
         elif w.startswith('quiet:'):
             t = lambda: call('audio_stats')['taps'][2]; a = t(); step(int(w[6:])); b = t(); print(f"  sound samples that are not zero: {b['nonzero'] - a['nonzero']} of {b['frames'] - a['frames']}", flush=True)
         elif w == 'map': level_map()
+        elif w.startswith('go:'): go_to(*map(int, w[3:].split('.')))
+        elif w.startswith('level:'): level_now(int(w[6:]))
+        elif w.startswith('vram:'): video_memory(w[5:])
         elif w == 'objects': print('number type x y bx state sub:', *objects(), sep='\n  ', flush=True)      # type 42 = the sign at the end of a level
         elif w.startswith(('save', 'load')): print(w, slot(w[:4], int(w[4:])), flush=True)
         elif w.startswith('wav:'): print(call('audio_wav', path=f'{W}/logs/{w[4:]}.wav', tap=1))
