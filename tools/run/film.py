@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""film.py <folder>: film level 1-1, played well: every guest picture (f0000.png and up, native size), the game's sound (sound.wav), five stills, take.txt.
+Start it through run.sh with PSX_X_DEBUG_PAUSE=1. Each part of the route has several ways to play it: all are tried from a save state, the best one
+(orbs, then time) is kept. Then the whole route is played once, picture by picture, with its buttons noted, and once more at a stretch for the sound."""
+import os, re, shutil, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pilot
+from dbg import call
+from pilot import value, ram, W
+OUT = os.path.abspath(sys.argv[1]); os.makedirs(OUT, exist_ok=True); STILLS = OUT + '/stills'; os.makedirs(STILLS, exist_ok=True)
+class Lost(Exception): pass
+film = None                                  # while filming: the buttons of each picture
+START = {}
+def orbs(): return ram(0x801E4236, 1)
+def step(keys):
+    pilot.step(1, keys)
+    if film is not None:
+        if not call('screenshot_file', path=f'{OUT}/f{len(film):04d}.png').get('ok'): raise SystemExit('FAILED: no picture')
+        film.append(keys)
+def true(k, op, v):
+    x = value(k); return x > v if op == '>' else x < v if op == '<' else x == v if op == '=' else x != v
+def play(plan):
+    """words: R20 = hold 20 frames; R+X?fx>450 = hold until; is:fy<360 = or this way is lost"""
+    n = 0
+    for w in plan.split():
+        if w.startswith('is:'):
+            m = re.match(r'is:(\w+)([<>=!])(-?\d+)$', w)
+            if not true(m[1], m[2], int(m[3])): raise Lost(f'{w} ({m[1]} is {value(m[1])})')
+        elif '?' in w:
+            m = re.match(r'(.*)\?(\w+)([<>=!])(-?\d+)$', w)
+            for i in range(200):
+                if true(m[2], m[3], int(m[4])): break
+                step(m[1]); n += 1
+            else: raise Lost(f'{w}: never ({value(m[2])})')
+        else:
+            m = re.match(r'([A-Z+]*?)(\d+)$', w)
+            for _ in range(int(m[2])): step(m[1]); n += 1
+        if value('hp') < START['hp'] or value('lives') < START['lives']: raise Lost(f'{w}: hurt')
+    return n
+up = lambda k, h: f'{k}+X?etat=2 {k}+X{h}'      # jump and keep the button for h frames
+land = lambda k: f'{k}?etat!2'
+PARTS = [
+ ('up to the first ledge', [f'R?fx>{a} {up("R", h)} {land("R")} is:fy<350 is:fy>320' for a in (166, 174, 182, 190) for h in (12, 18, 24)]),
+ ('to the arm of the tree, an orb', [f'L?fx<{a} {up("L", h)} {land("L")} is:fy<330 L?fx<{b}' for a in (212, 202) for h in (10, 18) for b in (124, 116)]),
+ ('back to the right', [f'R?fx>{a} {up("R", h)} {land("R")}' for a in (134, 144) for h in (10, 18)] + ['R?fx>180']),
+ ('an orb before the water', [f'R?fx>{a} {up("R", h)} {land("R")} is:fx<463' for a in (376, 386, 396, 406) for h in (10, 16, 22)] + ['R?fx>420']),
+ ('onto the red flower', [f'R?fx>{a} {up("R", h)} {land("R")} is:fx>464 is:fx<512' for a in (436, 445, 452) for h in (10, 16)] + ['R?fx>445 R+X?etat=2 R+X16 R?fx>478 ?etat!2']),
+ ('over the water, three orbs', [f'R{d} {up("R", h)} {land("R")} is:fx>570' for d in (1, 5, 9) for h in (6, 12, 16, 22)] + [f'{d} {up("R", 16)} {land("R")} is:fx>570' for d in (10, 20, 30)]),
+ ('onto the second ledge', [f'R?fx>{a} {up("R", h)} {land("R")} is:fy<370' for a in (618, 626, 634, 642) for h in (12, 20)] + ['R?fx>690']),
+ ('over the second water, an orb', [f'R?fx>{a} {up("R", h)} {land("R")} is:fx>890' for a in (800, 808, 815, 822) for h in (12, 16, 22)]),
+ ('over the third water, an orb', [f'R?fx>{a} {up("R", h)} {land("R")} is:fx>1020' for a in (930, 940, 948) for h in (12, 16, 22)]),
+ ('up: the third ledge', [f'R?fx>{a} R+X?etat=2 X16 R?fx>1185 ?etat!2 is:fy<380' for a in (1150, 1144, 1156)]),
+ ('up: the wooden arm', ['R+X?etat=2 X16 R?fx>1215 ?etat!2 is:fy<320', 'R+X?etat=2 R+X16 R?etat!2 is:fy<320']),
+ ('up: the ledge on the left', [f'L{t} L+X?etat=2 L+X{h} L?fx<1160 ?etat!2 is:fy<270' for t in (1, 4) for h in (16, 20)]),
+ ('up: the next ledge', ['L?fx<1125 L+X?etat=2 L+X18 L?fx<1070 ?etat!2 is:fy<190', 'L?fx<1118 L+X?etat=2 L+X20 L?fx<1070 ?etat!2 is:fy<190']),
+ ('up: the top', ['R?fx>1078 R+X?etat=2 R+X18 R?fx>1135 ?etat!2 is:fy<115', 'R?fx>1074 R+X?etat=2 R+X20 R?etat!2 is:fy<115']),
+ ('to the sign', ['R?fx>1205']),
+]
+def scout():
+    best = []
+    for name, ways in PARTS:
+        pilot.slot('save', 2); before = orbs(); found = []; why = []
+        for w in ways:
+            pilot.slot('load', 2)
+            try: n = play(w); found.append((orbs() - before, -n, w))
+            except Lost as e: why.append(str(e))
+        if not found: pilot.slot('load', 2); pilot.shot('lost'); raise SystemExit(f'FAILED: {name}: no way works: {why[:6]}')
+        found.sort(reverse=True); g, n, w = found[0]; pilot.slot('load', 2); play(w); best.append((name, w))
+        print(f'{name}: {len(found)} of {len(ways)} ways work; +{g} orbs in {-n} pictures: {w}   feet {value("fx")},{value("fy")}', flush=True)
+    return best
+def still(name):
+    if not call('screenshot_file', path=f'{STILLS}/{name}.png').get('ok'): raise SystemExit(f'FAILED: still {name}')
+tap = lambda: call('audio_wav', path=f'{W}/logs/one.wav', tap=0, start=-1, count=1)['tap_total']
+def dump(a, b, path):
+    r = call('audio_wav', path=path, tap=0, start=str(a), count=str(b - a)); print('sound:', r, flush=True)
+    if not r.get('ok') or r['frames'] != b - a: raise SystemExit('FAILED: the sound is not whole')
+def place(): return {k: value(k) for k in ('fx', 'fy', 'hp', 'lives')} | {'orbs': orbs()}
+pilot.connect(); pilot.run('@start'); still('title')
+pilot.run('@new_game'); still('map')
+pilot.run('until:ingame=1:3000:X is:world=1 is:level=1 is:track=3 200'); pilot.log(True); START.update(hp=value('hp'), lives=value('lives'))
+pilot.slot('save', 1); route = scout()
+for name, w in route: print('ROUTE', name, '|', w)
+pilot.slot('load', 1); f0 = call('frame')['frame']; a = tap(); film = []
+try:
+    for name, w in route: film_at = len(film); play(w); print(f'picture {film_at}: {name}, orbs {orbs()}', flush=True)
+except Lost as e: raise SystemExit(f'FAILED while filming: {e}')
+keys, film = film, None; b = tap(); f1 = call('frame')['frame']; end = place(); n = len(keys); print(f'{n} pictures, guest frames {f0 + 1} to {f1}', end, flush=True)
+if f1 - f0 != n: raise SystemExit('FAILED: pictures and guest frames differ')
+dump(a, b, OUT + '/sound-same-run.wav')
+runs = []
+for k in keys:
+    if runs and runs[-1][0] == k: runs[-1][1] += 1
+    else: runs.append([k, 1])
+pilot.slot('load', 1); g0 = call('frame')['frame']; a = tap()
+for k, c in runs: pilot.step(c, k)
+b = tap(); again = place(); same = again == end and call('frame')['frame'] - g0 == n; print('played again:', again, 'the same' if same else 'NOT THE SAME', flush=True)
+if same: dump(a, b, OUT + '/sound.wav')
+pilot.run('R?etat=3 is:sub=23 until:level=2:900: until:ingame=1:900: 100 is:level=2'); still('level-1-2')
+with open(OUT + '/buttons.txt', 'w') as f: f.write(''.join(f'{c} {k or "-"}\n' for k, c in runs))
+with open(OUT + '/take.txt', 'w') as f: f.write(f'''version: public macOS kit 0.1.0 (tag v0.1.0), installed from GitHub on an Apple M1 MacBook Pro
+options: the kit's own, no mod, original textures, 4:3, native resolution
+plan: level 1-1 of a new game, {end['orbs']} orbs, no hit, no life lost; buttons.txt has the buttons (pictures, buttons)
+save state: slot 1
+first guest frame: {f0 + 1}
+last guest frame: {f1}
+pictures: {n}, one per guest frame, f0000.png to f{n - 1:04d}.png
+sound: {'sound.wav, the same buttons played again at a stretch from the same save state' if same else 'sound-same-run.wav, recorded with the pictures'}
+sound samples: {a} to {b}
+''')
+print('unknown dispatches:', call('dispatch_stats').get('miss_total'))

@@ -25,8 +25,22 @@ The Windows kit was unpacked and its program and tools started on a clean Window
 
 Everything after the start of level 1-2, the ending, passwords, French and German, saves made on the way, a real gamepad, the game on Windows and on Linux.
 
-## Later
+## Next, in this order
 
-- Saves made later in the game, then the other worlds and the ending.
-- HD pictures from the player's disc. Needs a study first: one sheet holds many sprites with their own colour tables (NOTES.md).
+Each step is finished when it is proven, and written in the table above with where and how.
+
+1. **Film of level 1-1** from the public kit, 50 pictures a second with the game's sound, for the README and the game page.
+2. **HD pictures from the player's disc** (0.2.0). One switch in the launcher.
+   - Three pictures of the same moment: original, pass 1, both passes. Edges of the sprites and steadiness of the animations decide.
+   - Every picture that the game sends to video memory in the menus, the texts and one level of each world is in the pack, or its absence is explained.
+   - The pack of the whole disc: time, size, and the game's speed with it.
+3. **Second world**: reached by password, its first level played, a save made there and loaded after a restart.
+4. **French and German**: menus and first level.
+5. **One level of each other world**, then the last boss and the ending.
+6. **A person plays**, with a real gamepad. Windows and Linux with a real disc: players' reports.
+7. New film with the HD pictures.
+
+Studies, without a date:
+
+- HD for the backgrounds and the full-screen pictures: the game writes them straight into the picture on screen, so psxrecomp must learn it first.
 - 16:9 is not planned: this is a 2D game, and what is outside the picture may not be drawn at all.
