@@ -1,5 +1,6 @@
 #!/bin/bash
 # player.sh <kit.zip> <new folder> <setup|settings|play|soak|all>: what a new player does with the kit, hidden and silent. Heavy: start it with tools/heavy_lock.sh rayman-player.
+# The new folder goes under remote/ (git and shared/remote.sh leave it alone): it weighs 1 GB.
 #  setup: unzip, open the program, first picture of the setup window. SETUP_CLICK="x,y" then clicks Generate & rebuild, and the game's window must open by itself.
 #  settings: open the built program again and change one setting there (SETTING_CLICK="x,y"): the saves then move to build-release/saves.
 #  play: press PLAY in that window, then the plans: first menu to the end of level 1-1; close, start again, load the saved game.
@@ -31,5 +32,5 @@ soak) for _ in $(seq 600); do port || break; sleep 1; done; port && { echo "port
   uptime; "$PY" tools/run/soak.py "${SOAK_MIN:-30}"; c=$?; uptime; kill $R 2>/dev/null; wait $R 2>/dev/null; R=""; grep -v "overflow dropped" "$L/soak.log" | tail -4 | cut -c1-250; exit $c;;
 full30) T=$(date +%s); "$0" "$Z" "$K" setup || exit 1; T=$(( $(date +%s) - T )); [ $T -gt 660 ] && { echo "the setup took $T s: no time left for 30 minutes in this job, start soak alone"; exit 3; }; exec "$0" "$Z" "$K" soak;;
 all) "$0" "$Z" "$K" setup || exit 1; "$0" "$Z" "$K" play; r=$?; "$0" "$Z" "$K" settings; exit $r;;
-*) sed -n 2,7p "$0"; exit 2;;
+*) sed -n 2,8p "$0"; exit 2;;
 esac
