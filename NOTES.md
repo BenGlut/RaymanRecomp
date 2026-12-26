@@ -57,8 +57,8 @@ PS1_Music_Complete_data 0x801FAB80, PS1_CurTrack 0x801FC6E0, ray 0x801F8E50, xma
 - Counted in the running game (macOS, start, menus, map, first level, in English): 52 pairs of sheet and colours drawn, 52 with an HD picture. Of 299120 textured
   draws 14216 have none: all of them are full-screen pictures of 16 bits that the game cuts into cells between two screens. In the level itself every draw has one.
   French: 30 pairs of 30. German: 33 of 33 (language menu, map, first level, pause).
-- The whole pack: 1001 pictures, 462 MB, made in 345 s on the Mac mini (M4, 3 jobs, 1.3 GB of memory). The framework loads up to 512 MB before the game starts:
-  740 pictures here; the other 261 load when they are first drawn. Which ones cannot be chosen from the pack: the framework walks a table keyed by signature
+- The whole pack of 0.2.0: 1001 pictures, 462 MB, made in 345 s on the Mac mini (M4, 3 jobs, 1.3 GB of memory). The framework loads up to 512 MB before the game starts:
+  740 pictures in 0.2.0, all of them in 0.2.1; the others load when they are first drawn. Which ones cannot be chosen from the pack: the framework walks a table keyed by signature
   (`hd_texture_pack_preload`), and the file name is that signature. Of all the dots in the pictures 13 % are drawn, 47 % are empty and 40 % are the rest of the sheet in
   colours that nothing uses; without those the pack would be smaller, but a sprite that the tool does not know would become invisible instead of staying original. In a run through three levels 168 draws of 523874 had a picture but showed the original, most likely while it was loading.
 - The launcher needs `PSX_LAUNCHER_MOD_COMMIT_WORKER_SAFE` (CMakeLists.txt) to make the pack. Without it the switch goes on, nothing is made, and the game starts
@@ -76,6 +76,13 @@ PS1_Music_Complete_data 0x801FAB80, PS1_CurTrack 0x801FC6E0, ray 0x801F8E50, xma
 - Tiles that lost their HD pictures (0.2.0, from about the tenth level of a world on): the game saves 320 x 256 words of video memory at (704,0) (`0x801A4668`) and puts them back in
   one block, which has no picture of its own. The framework looks for the sheets it knows inside; its list held one video memory, and the tiles, loaded once for a world, fell out.
   The list played again over the 81 levels: one memory forgets tiles in 30 levels, 1.75 in none; the framework commit ce5a9dee holds four.
+- Counted with 0.2.1 (Mac mini M4, OpenGL 4x, both passes, the 81 levels in the order of the game, the same fixed moves in each, `tools/run/hd_count.py`): 70 levels whole.
+  1-5, 1-9, 1-12, 4-1, 4-8 and 5-1 miss 4288 draws each and 2-14 4954: 4288 is what the menus miss too, a 16-bit picture cut into cells. 2-10 and 2-12 to 2-15 miss 406 to
+  1404 draws (666 more than 4288 in 2-14): the only draw of 16 or 256 colours without a picture in the whole run is one dot at (0,0) of the video memory with its colours at (0,0), so we think it is that one.
+- Places that hold drawings of the other kind (16 colours in a sheet read with 256, and the reverse) are left empty. In the 81 levels and the screens in three
+  languages the game read 6609 different rectangles in 452 pictures, none touches an emptied dot. The framework says 1010 of 1010 pictures loaded before the start, 491.6 MiB of its 512. Memory with 512 MiB on the graphics card: 1.7 to 2.2 GB.
+- The macOS kit of GitHub run 52009107684, set up from the disc on a MacBook Pro M1 (210 s), HD turned on by a click: 1010 pictures in 480 s with the AI's download, 300 MB. Then 1-1 to
+  1-12 one after the other, about 160 frames counted in each: every draw had its HD picture. The python.org Python of that Mac has no certificates, so the bundled compiler was not staged.
 - Rain and snow are in no file: the program writes nine drawings of 8 x 8 dots on its stack (`0x801446DC`) and sends them to (320,0). `rayman_gfx.drops` runs those instructions
   from the player's disc; the result is the same as the video memory read in five places of the game.
 - Every colour of the game has bit 15 set. The smoothed outline adds dots over texels that are empty on the disc; their transparency is 127, by which the

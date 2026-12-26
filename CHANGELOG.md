@@ -9,10 +9,11 @@ Corrections for HD Textures. With HD off, nothing changes.
 - From about the tenth level of a world on, large parts of the ground stayed original. The game loads its ground tiles once for a world, saves a part of the
   video memory between the levels and puts it back in one block; the framework had then forgotten the tiles. It now remembers four times more.
 - Rain and snow are in the pack. The game's program draws these nine small pictures itself, they are in no file of the disc.
-- Less memory: the graphics card keeps 512 MiB of pictures at most, in place of 2048.
-- Places that the game never shows are empty in the pictures, so more of them are loaded before the game starts.
+- Counted by a script in all 81 levels, in the order of the game: everything drawn from a texture is in HD in 70 of them, and at least 94.7 % in the other 11.
+- Less memory: the graphics card keeps 512 MiB of pictures at most, in place of 2048. The game takes 1.7 to 2.2 GB, where 0.2.0 went up to 4.5.
+- Places that the game never shows are empty in the pictures. All 1010 pictures are now loaded before the game starts; in 0.2.0, 261 of the 1001 came late.
 
-The pack that 0.2.0 made is made again, once, at the next start with HD on: the same 5 to 7 minutes.
+The pack that 0.2.0 made is made again, once, at the next start with HD on: 8 minutes on a MacBook Pro M1 with the AI's download. It takes 300 MB, in place of 460.
 
 ## 0.2.0 (2026-12-26)
 

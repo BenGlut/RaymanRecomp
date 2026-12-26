@@ -42,8 +42,8 @@ method = "switch"
 switch = "HD Textures (from your disc)"
 command = "python3 tools/assets/rayman_hdpack.py \"path/to/your disc.cue\" --out build-release/mods/texture-packs/SLES-00049-dualpass --ai"
 ai_pass = true
-time = "5 to 7 minutes"
-size = "about 460 MB"
+time = "5 to 8 minutes"
+size = "about 300 MB"
 needs = ["OpenGL", "internal resolution 4x or more", "a graphics card with Vulkan or Metal for the second pass"]
 
 [[adds]]
@@ -126,13 +126,10 @@ text = "In the language menu, only Cross chooses; Start does nothing."
 text = "So far the game has only been played by a script on macOS, not by a person."
 
 [[known_issues]]
-text = "With HD on, memory grows as you visit levels: about 2.2 GB in the first levels, up to 4.5 GB in a long session (0.8 GB with HD off, measured in the first level)."
+text = "With HD on, the game takes 1.7 to 2.2 GB of memory (0.8 GB with HD off, measured in the first level)."
 
 [[known_issues]]
-text = "261 of the 1001 HD pictures load late, so the original may show for a moment."
-
-[[known_issues]]
-text = "In 15 of the 76 levels a script went through, many pictures stayed original with HD on. We are looking for the reason."
+text = "With HD on, everything drawn from a texture was in HD in 70 of the 81 levels, counted by a script; the lowest of the other 11 is 94.7 %."
 
 [[known_issues]]
 text = "With HD on, heavy work beside the game (a large build, for example) can cause short sound gaps."

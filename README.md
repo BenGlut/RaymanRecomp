@@ -165,24 +165,25 @@ The game can draw its ground, its objects and its characters 4 times larger. The
 own disc: none is in the kit.
 
 1. In the launcher, open **MODS** and turn on **HD Textures (from your disc)**. It is off by default.
-2. Wait for the progress bar, once: 7 minutes on a MacBook Pro M1 with the AI's download, 5 minutes on a Mac mini M4 that had it already.
-   It needs 460 MB of disk.
+2. Wait for the progress bar, once: 8 minutes on a MacBook Pro M1 with the AI's download. It took 5 minutes on a Mac mini M4 that had it already, with 0.2.0.
+   It needs 300 MB of disk.
 3. Click **▶ PLAY**.
 
 Two passes make them. The first rounds the outlines. The second is an AI, [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN):
 the launcher downloads it once from its own page (about 50 MB) and runs it on your computer. It needs a graphics card with Vulkan
 or Metal; without one, the first pass is used alone. To use the first pass alone, turn the second
-off in the options of the mod before you turn HD on (1 minute 26 on a MacBook Pro M1, 92 MB): pictures that were already made with both passes are kept.
+off in the options of the mod before you turn HD on (1 minute 26 on a MacBook Pro M1 and 92 MB, with 0.2.0): pictures that were already made with both passes are kept.
 The AI program stays in `~/.cache/psxrecomp/imports` (Windows: `%LOCALAPPDATA%\psxrecomp\imports`): delete it there if you no
 longer want it.
 
 Good to know:
 
-- Memory grows as you visit levels: about 2.2 GB in the first levels, up to **4.5 GB** in a long session (Mac mini M4, five of the six worlds). With HD off: 0.8 GB, measured in the first level.
-- In 0.2.0 many pictures stayed original in 15 of the 76 levels a script went through. The two causes are corrected in 0.2.1: ground tiles that the framework forgot, and rain and snow.
+- The game takes 1.7 to 2.2 GB of memory with HD on (Mac mini M4, all 81 levels of the six worlds). With HD off: 0.8 GB, measured in the first level.
+- A script went through all 81 levels in the order of the game. In 70 of them everything that is drawn from a texture was in HD; the lowest of the other 11 is 94.7 %.
+  In 7 (1-5, 1-9, 1-12, 2-14, 4-1, 4-8, 5-1) a full-screen picture came up during the count. In 2-10 and 2-12 to 2-15 we think that it is a single dot, which the
+  game reads from the picture on screen and not from the disc.
 - Heavy work beside the game (a large build, for example) can cause short sound gaps.
 - The far backdrops and the full-screen pictures (loading screens, transitions) stay original.
-- 261 of the 1001 pictures are loaded when they are first needed, so the original may show for a moment.
 - A few thin lines, one dot wide, can show between two ground tiles.
 - It needs OpenGL and an internal resolution of 4x or more, which are the normal settings.
 
