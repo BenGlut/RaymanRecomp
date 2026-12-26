@@ -28,9 +28,11 @@ def play(plan):
             if not true(m[1], m[2], int(m[3])): raise Lost(f'{w} ({m[1]} is {value(m[1])})')
         elif '?' in w:
             m = re.match(r'(.*)\?(\w+)([<>=!])(-?\d+)$', w)
+            last, still = None, 0
             for i in range(200):
                 if true(m[2], m[3], int(m[4])): break
-                step(m[1]); n += 1
+                step(m[1]); n += 1; now = value('fx'), value('fy'); still = still + 1 if now == last else 0; last = now
+                if still > 40: raise Lost(f'{w}: never, held at {now}')     # on a plant that he climbs, or against a wall
             else: raise Lost(f'{w}: never ({value(m[2])})')
         else:
             m = re.match(r'([A-Z+]*?)(\d+)$', w)
@@ -47,7 +49,7 @@ PARTS = [      # each way: run, jump, land where the next part starts
  ('back to the right', jumps('R', (134, 144), (10, 18), '') + ['R?fx>180']),
  ('onto the red flower, an orb', jumps('R', (376, 386, 396, 406, 416, 426, 436, 445), (4, 10, 16), 'is:fx>440 is:fx<510 is:fy<372')),
  ('over the water, three orbs', jumps('R', (452, 460, 468, 476), (8, 16, 24, 32), 'is:fx>574') + [f'{w} {up("R", h)} {land("R")} is:fx>574' for w in (6, 12, 20, 30) for h in (16, 24)]),
- ('onto the second ledge', jumps('R', (610, 618, 626, 634, 642, 650), (8, 16, 24), 'is:fy<370') + ['R?fx>690']),
+ ('onto the second ledge', jumps('R', (610, 618, 626, 634, 642, 650), (8, 12, 16, 24), 'is:fy<370 R?fx>690') + ['R?fx>690']),
  ('over the second water, an orb', jumps('R', (795, 805, 815, 822), (8, 14, 20, 28), 'is:fx>890')),
  ('over the third water, an orb', jumps('R', (925, 935, 942, 950), (8, 14, 20, 28), 'is:fx>1020')),
  ('up: the third ledge', [f'R?fx>{a} R+X?etat=2 X16 R?fx>1185 ?etat!2 is:fy<380' for a in (1144, 1150, 1156)] + jumps('R', (1130, 1140, 1150), (16, 24), 'is:fy<380')),
