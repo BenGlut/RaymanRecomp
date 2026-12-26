@@ -2,7 +2,7 @@
 
 <p align="center">
   <b>The 1995 PlayStation platform game, running as a native program on your computer.</b><br>
-  Full speed, the music of the disc, no BIOS to find. Built from <i>your own</i> disc.
+  HD textures made from <i>your own</i> disc, full speed, the music of the disc, no BIOS to find.
 </p>
 
 <p align="center">
@@ -59,6 +59,7 @@
 - [What works](#what-works)
 - [Play in four steps](#play-in-four-steps)
 - [Controls](#controls)
+- [HD textures](#hd-textures)
 - [Troubleshooting](#troubleshooting)
 - For developers: [build from source](#build-from-source), [framework](#framework), [repository layout](#repository-layout)
 - [Credits](#credits), [license](#license) and [legal](#legal)
@@ -80,7 +81,7 @@
 | <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **Speed** | The original speed of the European disc, measured during 30 minutes in the first level |
 | <img src="docs/readme/i-start.svg" width="24" height="24" alt=""> | **Sound** | Music from the disc's own tracks, with its loops and fades; no gap in the 30 minutes |
 | <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **Memory card** | A new game saved, then loaded after a restart |
-| <img src="docs/readme/i-region.svg" width="24" height="24" alt=""> | **Languages** | English was played. French and German are in the menu, not tested yet |
+| <img src="docs/readme/i-region.svg" width="24" height="24" alt=""> | **Languages** | English was played. In French and German, the menu, the map and the start of the first level were tested |
 | <img src="docs/readme/i-disc.svg" width="24" height="24" alt=""> | **BIOS** | None to find: the free OpenBIOS is built in |
 
 This is an **early version**. A script played it on macOS (Apple Silicon); no person has played it yet, and a real controller
@@ -158,6 +159,29 @@ The buttons of the original pad, on the keyboard:
 
 Every key can be changed in the launcher's **Controller** page.
 
+## HD textures
+
+The game can draw its ground, its objects and its characters 4 times larger. The pictures are made on your computer, from your
+own disc: none is in the kit.
+
+1. In the launcher, open **MODS** and turn on **HD Textures (from your disc)**. It is off by default.
+2. Wait for the progress bar: 3 to 6 minutes on an Apple M4, once. It needs 460 MB of disk.
+3. Click **▶ PLAY**.
+
+Two passes make them. The first rounds the outlines. The second is an AI, [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN):
+the launcher downloads it once from its own page (about 50 MB) and runs it on your computer. It needs a graphics card with Vulkan
+or Metal; without one, the first pass is used alone. You can also turn the second pass off in the options of the mod.
+The AI program stays in `~/.cache/psxrecomp/imports` (Windows: `%LOCALAPPDATA%\psxrecomp\imports`): delete it there if you no
+longer want it.
+
+Good to know:
+
+- The game then uses about **2.1 GB of memory**, against 0.8 GB without HD.
+- The far backdrops and the full-screen pictures (loading screens, transitions) stay original.
+- 261 of the 1001 pictures are loaded when they are first needed, so the original may show for a moment.
+- A few thin lines, one dot wide, can show between two ground tiles.
+- It needs OpenGL and an internal resolution of 4x or more, which are the normal settings.
+
 ## Troubleshooting
 
 <details>
@@ -218,7 +242,8 @@ compiled for your computer. The launcher is [recomp-ui](https://github.com/Retro
 | Path | Contents |
 |---|---|
 | `game.toml`, `seeds/` | Configuration of the game and list of its functions |
-| `tools/` | Checks, the script that plays the game, measures |
+| `tools/` | Checks, the script that plays the game, measures; `tools/assets/` makes the HD pictures |
+| `mods/` | The HD switch of the launcher |
 | `packaging/`, `scripts/` | How the kits are made |
 | `docs/` | The pictures of this page |
 | `psxrecomp/`, `recomp-ui/` | Framework submodules |
@@ -233,6 +258,7 @@ file of the console (SCPH-5552).
 ## Credits
 
 - **[psxrecomp and recomp-ui](https://github.com/RetroPortingToolKit)**: the recompiler, the runtime and the launcher.
+- **[Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN)** by Xintao Wang and others (BSD 3-Clause): the second pass of the HD textures.
 - **[OpenBIOS](https://github.com/grumpycoders/pcsx-redux/tree/main/src/mips/openbios)** of the PCSX-Redux project (MIT): the free PlayStation BIOS.
 - **[rayman-ps1-decomp](https://github.com/rayman-decomp/rayman-ps1-decomp)** (CC0): how the game works.
 - **[rayman-ps1-modding](https://github.com/RayCarrot/rayman-ps1-modding)** by RayCarrot (MIT): names and addresses of the European version.

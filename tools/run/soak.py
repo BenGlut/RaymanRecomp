@@ -41,5 +41,5 @@ while time.time() - t0 < float(sys.argv[1]) * 60:
     last, f1, s1 = now, f, s
 d = time.time() - t0; print(f'{d / 60:.1f} minutes, {(call("frame")["frame"] - f0) / d:.2f} pictures a second, slowest half minute {slow:.2f}, places {seen}')
 print('interpreter at the end:', interp()); print('calls of translated code:', call('dispatch_stats'))
-memory('end')
+memory('end'); print('HD:', {k: v for k, v in call('hd_textures').items() if k in ('replacement_count', 'draw_queries', 'matched_draws', 'applied_draws')})
 sys.exit('FAILED: ' + '; '.join(bad[:10]) if bad else 0)

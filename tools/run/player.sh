@@ -1,11 +1,15 @@
 #!/bin/bash
-# player.sh <kit.zip> <new folder> <setup|settings|play|soak|all>: what a new player does with the kit, hidden and silent. Heavy: start it with tools/heavy_lock.sh rayman-player.
+# player.sh <kit.zip> <new folder> <setup|settings|play|hdlook|hd|soak|all>: what a new player does with the kit, hidden and silent. Heavy: start it with tools/heavy_lock.sh rayman-player.
 # The new folder goes under remote/ (git and shared/remote.sh leave it alone): it weighs 1 GB.
 #  setup: unzip, open the program, first picture of the setup window. SETUP_CLICK="x,y" then clicks Generate & rebuild, and the game's window must open by itself.
 #    SETTING_CLICK="x,y" before it: the setup program is opened a first time, that point of its settings is clicked, and it is closed (rule C23).
 #  settings: open the built program again and change one setting there (SETTING_CLICK="x,y"): the saves then move to build-release/saves.
 #  play: press PLAY in that window, then the plans: first menu to the end of level 1-1; close, start again, load the saved game.
 #  soak: press PLAY, then 30 minutes at normal speed (tools/run/soak.py). full30: setup, then soak, for a machine where nothing else runs.
+#  hdlook: the page MODS with "HD Textures (from your disc)" chosen: a picture to read the places of its options.
+#  hd: click its switch, wait for the pack, PLAY, a picture of the first level and what the game took from the pack. OPTION_CLICK="x,y" is clicked before (pass 2 on or off).
+#    HD_CLICK="x,y": where the switch is (default 65,586). The AI program is kept for the whole computer in
+#    ~/.cache/psxrecomp/imports: XDG_CACHE_HOME=<empty folder> makes pass 2 download it again, as for a new player.
 #  all: setup, play, then a picture of the settings.
 source "$(dirname "$0")/env.sh"; Z="$1"; K="$2"; L="$W/logs/player"; mkdir -p "$L"; CUE="$W/$(ls ISO/*.cue | head -1)"; B="$K/build-release"
 export SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy PSX_VSYNC=0
@@ -28,6 +32,13 @@ setup) [ -e "$K" ] && { echo "$K exists"; exit 2; }; mkdir -p "$K" && unzip -q "
   head -1 "$L/setup.log"; find . -maxdepth 2 -name settings.toml -exec grep -H "^volume\|^dir" {} \;; echo "tools beside the game: $(ls build-release/overlay_toolchain | wc -l)"; ls -la build-release/Rayman; du -sh .;;
 settings) ( cd "$B" && LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:60;view:settings;wait:60;shot:$L/set1.png;${SETTING_CLICK:+click:$SETTING_CLICK;wait:60;shot:$L/set2.png;}quit" ./Rayman --disc "$CUE" > "$L/settings.log" 2>&1 ); grep -H "^volume\|^dir" "$K/settings.toml" "$B/settings.toml" 2>&1;;
 play) play first "@start @new_game @level1"; find "$K" -name "card1.mcd" -exec ls -la {} \;; play again "@start @load_game"; find "$K" -name "card1.mcd" -exec ls -la {} \;;;
+hdlook) ( cd "$B" && LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:60;view:mods;wait:60;click:190,586;wait:60;shot:$L/hdlook.png;quit" ./Rayman --disc "$CUE" > "$L/hdlook.log" 2>&1 );;
+hd) P="$B/mods/texture-packs/SLES-00049-dualpass"; AI="${XDG_CACHE_HOME:-$HOME/.cache}/psxrecomp/imports/rayman-hd"; echo "before: $(cat "$P/status.txt" 2>/dev/null || echo no pack); AI cache: $(ls "$AI" 2>/dev/null | tr '\n' ' ')"; T=$(date +%s)
+  on() { grep -A3 '^\[\[feature' "$B/mods/state.toml" 2>/dev/null | grep -A2 'rayman.hd-textures' | grep -q 'enabled = true'; }
+  S="wait:60;view:mods;wait:60;click:190,586;wait:60;${OPTION_CLICK:+click:$OPTION_CLICK;wait:60;}"; on || S="${S}click:${HD_CLICK:-65,586};"
+  ( cd "$B" && LNG_TEST_HIDDEN=1 LNG_SCRIPT="${S}wait:90;shot:$L/hd0.png;wait:510;shot:$L/hd1.png;wait-ready;wait:60;shot:$L/hd2.png;quit" ./Rayman --disc "$CUE" > "$L/hd.log" 2>&1 ); echo "launcher: exit $?, $(( $(date +%s) - T )) s"
+  on || { echo "FAILED: the switch is not on"; exit 1; }; [ -f "$P/status.txt" ] || { echo "FAILED: no pack was made"; tail -5 "$L/hd.log" | cut -c1-300; exit 1; }
+  echo "after: $(cat "$P/status.txt"); $(ls "$P/rayman-texture-replacements" | wc -l) files, $(du -sh "$P" | cut -f1); AI cache: $(ls "$AI" 2>/dev/null | tr '\n' ' ')"; play hdplay "@start @new_game until:ingame=1:3000:X 200 !!hd dump:0"; cp logs/shots/hd.png "$L/hd-level.png"; grep "preloaded" "$L/hdplay.log" | cut -c1-200;;
 soak) for _ in $(seq 600); do port || break; sleep 1; done; port && { echo "port 4374 is in use"; exit 1; }
   ( cd "$B" && PSX_DEBUG_SERVER=1 PSX_X_INPUT_INJECT_FULL=1 LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:60;play" exec ./Rayman --hidden-window --debug-port 4374 --disc "$CUE" ) > "$L/soak.log" 2>&1 & R=$!
   for _ in $(seq 120); do port && break; kill -0 $R 2>/dev/null || break; sleep 0.5; done

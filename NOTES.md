@@ -63,7 +63,8 @@ PS1_Music_Complete_data 0x801FAB80, PS1_CurTrack 0x801FC6E0, ray 0x801F8E50, xma
   colours that nothing uses; without those the pack would be smaller, but a sprite that the tool does not know would become invisible instead of staying original. In a run through three levels 168 draws of 523874 had a picture but showed the original, most likely while it was loading.
 - The launcher needs `PSX_LAUNCHER_MOD_COMMIT_WORKER_SAFE` (CMakeLists.txt) to make the pack. Without it the switch goes on, nothing is made, and the game starts
   without HD and without a word. Tried in a hidden launcher on the Mac mini: a click on the switch makes the 1001 pictures in 203 s with a progress bar, the same files
-  as the command line; PLAY then shows them. The AI program was in its cache already: its download from the launcher was not tried.
+  as the command line; PLAY then shows them. The AI program is kept for the whole computer in `~/.cache/psxrecomp/imports/rayman-hd`, not in the game's folder: a second copy of the game does not
+  download it again.
 - Speed with the whole pack, 4x, hidden window, 4 minutes of random play in level 1-1 on the Mac mini: 49.75 pictures a second, slowest half minute 49.74, 0 sound gaps;
   without it 49.75 and 49.72. Memory at the end: 2.1 GB with the pack, 0.8 GB without (both with the debug server).
 - Every colour of the game has bit 15 set. The smoothed outline adds dots over texels that are empty on the disc; their transparency is 127, by which the
