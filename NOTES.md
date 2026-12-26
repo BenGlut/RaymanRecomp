@@ -54,3 +54,5 @@ Nothing published. The disc and anything taken from it stay on the owner's two M
 - `PS1_Music_track` is in BCD: 48 read as a plain number is track 30.
 - In a hidden window at normal speed: 49.75 pictures a second, the interpreter runs nothing. The silent test device (SDL's dummy driver) loses about 5 % of the sound by itself;
   the real device loses none (`tools/run/sound_clock.py`).
+- Without the tools that the setup downloads (it fails with a Python that has no certificates, such as a fresh one from python.org), a small routine of OpenBIOS
+  runs in the interpreter: 0.02 % of the instructions, nothing to see or hear.

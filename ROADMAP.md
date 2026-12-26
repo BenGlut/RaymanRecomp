@@ -1,27 +1,28 @@
 # Roadmap
 
-State on 2026-12-26: the game starts, its first level is played to its end, and it saves. Version 0.1.0 is being prepared.
+State on 2026-12-26: version 0.1.0 is ready to publish. A script played it; no person has yet.
 
 ## Proven, with where and how
 
-| What | Where | How |
-|---|---|---|
-| OpenBIOS starts the game: language menu, film, title, choice of card or password | Mac mini M4, macOS, program built from source | played by a script, every screen looked at |
-| Level 1-1 from power-on to the sign at its end, then level 1-2 starts | the same | the script of `tools/run/plans/`, no saved state, 0 unknown code |
-| A new game is on the memory card, and starts, after the program was closed and opened again | the same | a game at 0 %: a save made later in the game was not tried |
-| Music: track 2 heard to its end; tracks 3 and 8 follow each other and start again; fades | the same | track, position and volume read in the game (NOTES.md) |
-| Real sound device: 0 gaps, 0 lost samples in 2 minutes of play, at 49.75 pictures a second | MacBook Pro M1, macOS, program built from source | level 1-1 with the game's own volumes at zero, so that nobody hears it. The silent test device loses 5 % in the same scene: that loss is the test device's, not the game's |
-| 49.75 pictures a second, the speed of a European console; the interpreter runs nothing | the same, hidden window | 3 minutes of random play in level 1-1 |
+"Kit" is the macOS kit made by GitHub from commit 9f3575f, set up from the disc through its own window. Mac mini M4 and MacBook Pro M1, macOS.
 
-## Before 0.1.0
+| What | Where |
+|---|---|
+| The kit builds the game and opens it by itself, in 116 s (M4) and 201 s (M1) | both Macs |
+| OpenBIOS starts the game: language menu, film, title, choice of card or password | kit, both Macs |
+| Level 1-1 from power-on to the sign at its end, then level 1-2 starts, 0 unknown code | kit, both Macs |
+| A new game is on the memory card after the program was closed and opened again; loaded and started | listed on both Macs, started on the mini. A game at 0 %: a later save was not tried |
+| 30 minutes of random play in level 1-1: 49.75 pictures a second (slowest half minute 49.70), 0 sound gaps, 0 unknown code | kit, Mac mini, nothing built beside it |
+| Real sound device: 0 gaps, 0 lost samples in 2 minutes | MacBook, program built from source, the game's own volumes at zero |
+| Music: track 2 heard to its end; tracks 3 and 8 follow each other and start again; fades | Mac mini, program built from source; track, position and volume read in the game |
+| Memory: what the program asks for stays the same during the 30 minutes (765 MB, most of it for the debug server that players do not have) | kit, Mac mini |
 
-1. 30 minutes of play without a stop, on the kit; sound gaps and memory.
-2. The macOS kit installed and played as a new player would.
-3. Kits for Windows and Linux, and the Windows smoke test.
+An earlier run of 30 minutes, with large builds beside it on the same Mac, had 40 sound gaps in four moments.
+The Windows kit was unpacked and its program and tools started on a clean Windows, without a disc.
 
 ## Not tested
 
-Everything after the start of level 1-2, the ending, passwords, saves made on the way, a real gamepad, Windows, Linux.
+Everything after the start of level 1-2, the ending, passwords, French and German, saves made on the way, a real gamepad, the game on Windows and on Linux.
 
 ## Later
 

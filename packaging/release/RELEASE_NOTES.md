@@ -8,13 +8,14 @@ picture, sound or BIOS of Sony is in it.
 
 | Tested | macOS (Apple Silicon) | Windows | Linux |
 |---|---|---|---|
-| Kit set up from a disc | TO CHECK | not tested | not tested |
+| Kit opens | yes | yes | not tested |
+| Kit set up from a disc | yes, 2 to 4 minutes | not tested | not tested |
 | Language menu, film, title | yes | not tested | not tested |
 | First level, start to end | yes | not tested | not tested |
 | New game saved, then loaded after a restart | yes | not tested | not tested |
-| 30 minutes at full speed | TO CHECK | not tested | not tested |
+| 30 minutes at full speed, no sound gap | yes | not tested | not tested |
 
-The levels after the first, the other worlds, the ending, saves made later in the game and a real controller were **not** tested.
+A script played it, not a person. The levels after the first, the other worlds, the ending, saves made later in the game and a real controller were **not** tested.
 Tell us what you see: open an issue with your system and the place in the game.
 
 Unofficial fan project, not connected to Ubisoft. Keep the built game for yourself.

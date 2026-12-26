@@ -10,7 +10,8 @@ or sound from the disc is in this repository or in the kit: the game is built on
 
 ## What was tested
 
-On macOS, a script played the game from the first menu to the end of the first level, and a new game was saved, then loaded after a restart.
+On macOS, with the kit set up from the disc, a script played the game from the first menu to the end of the first level, and a new game was saved,
+then loaded after a restart. It also played 30 minutes in that level at full speed, without a sound gap. No person has played it yet.
 Later levels, the ending, a real controller, Windows and Linux were not tested. [ROADMAP.md](ROADMAP.md) has the details.
 
 ## Play
@@ -18,7 +19,8 @@ Later levels, the ending, a real controller, Windows and Linux were not tested. 
 1. Make an image of your own disc: a `.cue` file with **all 51** `.bin` files beside it. Tracks 2 to 51 are the music; if one is missing, the disc is refused.
 2. Install the build tools. macOS: `xcode-select --install`, then `brew install cmake ninja python`. Linux: CMake, Ninja, Python 3.11 or newer
    and a C and C++ compiler. Windows: the kit fetches its own.
-3. Unzip the kit, open **Rayman**, choose your `.cue`, and click **Generate & rebuild**. The game is built once, then it starts.
+3. Unzip the kit, open **Rayman**, choose your `.cue`, and click **Generate & rebuild**. The game is built once, in 2 to 4 minutes
+   on an Apple Silicon Mac, then it starts. The folder grows to about 1.3 GB.
 
 In the first menu, the button that chooses the language is Cross. Your memory cards are in the kit's folder, in `saves` or in `build-release/saves`.
 
