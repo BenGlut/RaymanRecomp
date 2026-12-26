@@ -97,6 +97,9 @@ b = tap(); again = place(); same = again == end and call('frame')['frame'] - g0 
 if same: dump(a, b, OUT + '/sound.wav')
 pilot.run('R?etat=3 is:sub=23 until:level=2:900: until:ingame=1:900: 100 is:level=2'); still('level-1-2')
 with open(OUT + '/buttons.txt', 'w') as f: f.write(''.join(f'{c} {k or "-"}\n' for k, c in runs))
+NAMES = dict(E='SELECT', S='START', U='UP', R='RIGHT', D='DOWN', L='LEFT', L2='L2', R2='R2', L1='L1', R1='R1', T='TRIANGLE', O='CIRCLE', X='CROSS', Q='SQUARE'); at = 0
+with open(OUT + '/input-script.txt', 'w') as f:      # the same buttons for the framework's own recorder (--input-script), from the same save state
+    for k, c in runs + [['', 1]]: f.write(f"{at} {'+'.join(NAMES[i] for i in k.split('+')) if k else '-'}\n"); at += c
 with open(OUT + '/take.txt', 'w') as f: f.write(f'''version: public macOS kit 0.1.0 (tag v0.1.0), installed from GitHub on an Apple M1 MacBook Pro
 options: the kit's own, no mod, original textures, 4:3, native resolution
 plan: level 1-1 of a new game, {end['orbs']} orbs, no hit, no life lost; buttons.txt has the buttons (pictures, buttons)
