@@ -31,3 +31,6 @@ for k in range(9):
     print(f'{F() - f0:7d} pictures = {(F() - f0) / 49.75 / 60:5.1f} min of play, {time.time() - t0:4.0f} s: resident {rss} MB, footprint {foot} {err}', flush=True)
 for n in sorted(d, key=lambda n: first.get(n, 0) - d[n])[:8]: print(f'  {n}: {first.get(n, 0):.1f} -> {d[n]:.1f} MB')
 print('rewind:', call('rewind_status'))
+if os.environ.get('MallocStackLogging'):          # who asked for the large blocks: start the game with MallocStackLogging=lite
+    t = subprocess.run(['malloc_history', pid, '-allBySize'], capture_output=True, text=True); open('logs/memory-blocks.txt', 'w').write(t.stdout + t.stderr)
+    for l in [l for l in t.stdout.splitlines() if ' bytes' in l][:16]: print(' ', re.sub(r'0x[0-9a-f]+ \(in [^)]*\)|0x[0-9a-f]+', '', l)[:60], '|', ' < '.join(x.strip() for x in l.split('|')[::-1][:7])[:330])
