@@ -71,6 +71,8 @@ PS1_Music_Complete_data 0x801FAB80, PS1_CurTrack 0x801FC6E0, ray 0x801F8E50, xma
   the same number: the 16-bit picture cut into cells.
 - Speed with the whole pack, 4x, hidden window, 4 minutes of random play in level 1-1 on the Mac mini: 49.75 pictures a second, slowest half minute 49.74, 0 sound gaps;
   without it 49.75 and 49.72. Memory at the end: 2.1 GB with the pack, 0.8 GB without (both with the debug server).
+- The same from the 0.2.0 kit, 30 minutes on the real sound device with the volume at zero: 49.75, slowest half minute 49.71, 0 gaps; memory 2.0 GB at the start,
+  2.2 GB at the end, 2.3 GB at most. `vmmap` stops the game for 0.6 to 1.1 s and makes a gap of its own: `soak.py` runs it before and after the count, never inside.
 - Every colour of the game has bit 15 set. The smoothed outline adds dots over texels that are empty on the disc; their transparency is 127, by which the
   framework knows that they are see-through where the drawing is. With 255 they would be solid on a see-through drawing.
 

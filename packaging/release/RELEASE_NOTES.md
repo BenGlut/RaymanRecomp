@@ -15,12 +15,13 @@ picture, sound or BIOS of Sony is in it.
 | Kit opens | yes | yes, on a clean Windows, without a disc | not tested |
 | Kit set up from a disc | yes, on two Macs (M1, M4) | not tested | not tested |
 | HD switch: download, both passes, then PLAY | yes | not tested; the tool runs on a made-up picture | not tested; the tool runs on a made-up picture |
-| 30 minutes at full speed with HD, no sound gap | TO CHECK | not tested | not tested |
+| 30 minutes at full speed with HD, no sound gap | yes, on a Mac mini M4 with no build beside it | not tested | not tested |
 | Language menu, map and start of the first level in English, French and German | yes | not tested | not tested |
 | First level, start to end; new game saved, then loaded after a restart | yes, with 0.1.0 | not tested | not tested |
 
 Known issues with HD on:
-- Memory: about 2.1 GB, against 0.8 GB with HD off.
+- Memory: about 2.2 GB, against 0.8 GB with HD off.
+- Heavy work beside the game (a large build, for example) can cause short sound gaps: 20 in the last 8 minutes of one test, the longest a quarter of a second.
 - 740 of the 1001 pictures are loaded before the game starts. The other 261 are loaded when they are first needed: the original may show for a moment.
 - The far backdrops and the full-screen pictures (loading screens, transitions) stay original: the game does not draw them as textures.
 - A few thin lines, one dot wide, can show between two ground tiles.

@@ -1,6 +1,6 @@
 {
  "version": "0.2.0",
- "where": "the macOS kit of GitHub run 51952312561, Mac mini M4, OpenGL 4x, both passes, played by a script; the first levels of worlds 1 to 6 were reached by writing the place on the map",
+ "where": "the macOS kit of GitHub run 51952312561, Mac mini M4, OpenGL 4x, both passes, played by a script; the levels named by their world were reached by writing the place on the map; no button was pressed in world 6",
  "scenes": {
   "start, film and title en": [49152, 49632],
   "menus and map en": [167856, 172144],
@@ -18,7 +18,8 @@
   "world 3, level 1": [103288, 103288],
   "world 4, level 1": [98336, 98336],
   "world 5, level 1": [105816, 105816],
-  "world 6, level 1": [146194, 146194],
+  "world 6, level 1": [50690, 50690],
+  "world 6, level 2": [39600, 39600],
   "maps and loading screens on the way to these levels": [707076, 787428]
  },
  "files": {

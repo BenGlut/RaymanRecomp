@@ -78,8 +78,8 @@
 | | | |
 |---|---|---|
 | <img src="docs/readme/i-played.svg" width="24" height="24" alt=""> | **Levels** | The first level was played from start to end, and the second one starts. The rest of the game is not tested yet |
-| <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **Speed** | The original speed of the European disc, measured during 30 minutes in the first level |
-| <img src="docs/readme/i-start.svg" width="24" height="24" alt=""> | **Sound** | Music from the disc's own tracks, with its loops and fades; no gap in the 30 minutes |
+| <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **Speed** | The original speed of the European disc, measured during 30 minutes in the first level, with HD off and with HD on |
+| <img src="docs/readme/i-start.svg" width="24" height="24" alt=""> | **Sound** | Music from the disc's own tracks, with its loops and fades; no gap in those 30 minutes |
 | <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **Memory card** | A new game saved, then loaded after a restart |
 | <img src="docs/readme/i-region.svg" width="24" height="24" alt=""> | **Languages** | English was played. In French and German, the menu, the map and the start of the first level were tested |
 | <img src="docs/readme/i-disc.svg" width="24" height="24" alt=""> | **BIOS** | None to find: the free OpenBIOS is built in |
@@ -178,7 +178,8 @@ longer want it.
 
 Good to know:
 
-- The game then uses about **2.1 GB of memory**, against 0.8 GB without HD.
+- The game then uses about **2.2 GB of memory**, against 0.8 GB without HD.
+- Heavy work beside the game (a large build, for example) can cause short sound gaps.
 - The far backdrops and the full-screen pictures (loading screens, transitions) stay original.
 - 261 of the 1001 pictures are loaded when they are first needed, so the original may show for a moment.
 - A few thin lines, one dot wide, can show between two ground tiles.

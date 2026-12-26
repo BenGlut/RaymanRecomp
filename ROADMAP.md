@@ -20,14 +20,17 @@ State on 2026-12-26: version 0.1.0 is released. A script played it; no person ha
 | Memory: what the program asks for stays the same during the 30 minutes (765 MB, most of it for the debug server that players do not have) | kit, Mac mini |
 | HD pictures: every texture drawn from power-on to the first level has one: English 52 of 52, French 30 of 30, German 33 of 33 (sheet and colours) | Mac mini, program built from source, hidden window |
 | HD counted in the running game, scene by scene: [docs/hd-coverage.json](docs/hd-coverage.json). All 236 files of the disc were looked at | kit of 0.2.0, Mac mini |
-| The first level of worlds 1 to 5 starts and shows its HD pictures; a few steps in each, reached by writing the place on the map | kit of 0.2.0, Mac mini |
+| The first level of worlds 1 to 6 and the second of world 6 start and show their HD pictures; a few steps in each (no button pressed in world 6), reached by writing the place on the map | kit of 0.2.0, Mac mini |
 | HD pack of the whole disc: 1001 pictures, 462 MB, 345 s | Mac mini |
 | The 0.2.0 kit set up from the disc (111 s on M4, 171 s on M1), then the launcher's HD switch: one click makes the 1001 pictures with a progress bar, PLAY shows them. 417 s with the download of the AI program (M1), 280 s without (M4) | kit of GitHub run 51952312561, both Macs, hidden launcher |
 | The first pass alone, chosen by a click before the switch: 607 pictures, 92 MB, 86 s, no AI program downloaded; PLAY shows them | kit of GitHub run 51952312561, MacBook Pro M1, hidden launcher |
 | Speed with that pack, 4x, 4 minutes of random play in level 1-1: 49.75 pictures a second (slowest half minute 49.74), 0 sound gaps; memory 2.1 GB, 0.8 GB without | Mac mini, hidden window |
+| 30 minutes of random play in level 1-1 with HD on, both passes, 4x, on the real sound device at volume zero: 49.75 pictures a second (slowest half minute 49.71), 0 sound gaps, 0 unknown code, memory 2.2 GB at the end | kit of GitHub run 51952312561, Mac mini M4, hidden window; up to three other games ran beside it, no build |
 | French and German: language menu, map, first level, pause | Mac mini, played by a script |
 
 An earlier run of 30 minutes, with large builds beside it on the same Mac, had 40 sound gaps in four moments.
+The first run of 30 minutes with HD on failed: 21 sound gaps, the longest 0.26 s, and a slowest half minute of 46.22. One came from the test itself, which stopped the game to
+read its memory; the other 20 began when another project's tests started on the same Mac (load 18.9), after 22 minutes without one. The second run, above, had no build beside it.
 The Windows kit was unpacked and its program and tools started on a clean Windows, without a disc. For 0.2.0 the HD tool also ran there and on Linux, on a made-up picture.
 
 ## Not tested
