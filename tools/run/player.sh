@@ -1,5 +1,5 @@
 #!/bin/bash
-# player.sh <kit.zip> <new folder> <setup|settings|play|hdlook|hd|count|soak|all>: what a new player does with the kit, hidden and silent. Heavy: start it with tools/heavy_lock.sh rayman-player.
+# player.sh <kit.zip> <new folder> <setup|settings|play|hdlook|hd|count|plan|soak|all>: what a new player does with the kit, hidden and silent. Heavy: start it with tools/heavy_lock.sh rayman-player.
 # The new folder goes under remote/ (git and shared/remote.sh leave it alone): it weighs 1 GB.
 #  setup: unzip, open the program, first picture of the setup window. SETUP_CLICK="x,y" then clicks Generate & rebuild, and the game's window must open by itself.
 #    SETTING_CLICK="x,y" before it: the setup program is opened a first time, that point of its settings is clicked, and it is closed (rule C23).
@@ -12,6 +12,7 @@
 #    HD_CLICK="x,y": where the switch is (default 65,586). The AI program is kept for the whole computer in
 #    ~/.cache/psxrecomp/imports: XDG_CACHE_HOME=<empty folder> makes pass 2 download it again, as for a new player.
 #  count: with HD on, the draws that found an HD picture, scene by scene, in the three languages and in the first level of each world: docs/hd-coverage.json.
+#  plan: press PLAY, then the plan given as the fourth word (words of pilot.py).
 #  all: setup, play, then a picture of the settings.
 source "$(dirname "$0")/env.sh"; Z="$1"; K="$2"; L="$W/logs/player"; mkdir -p "$L"; CUE="$W/$(ls ISO/*.cue | head -1)"; B="$K/build-release"
 export SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy PSX_VSYNC=0
@@ -47,6 +48,7 @@ count) plan() { sed -e 's/#.*//' "tools/run/plans/$1.txt" | tr '\n' ' '; }; C=0
     P="${S/\!language X4/$D 30 !count-$n X4} hd:start,_film_and_title_$n @new_game hd:menus_and_map_$n"
     case $n in en) P="$P $L1 hd:between_1-1_and_1-2 100 R38 R+X16 R30 100 !count-1-2 hd:level_1-2";; worlds) P="$(plan start) @new_game hd:-"; for w in ${WORLDS:-1 2 3 4 5 6}; do M=R60; [ $w = 6 ] && M=100; P="$P go:$w.1 until:ingame=1:3000:X 30 hd:- 200 $M 100 is:world=$w is:ingame=1 !count-w$w hd:world_$w,_level_1 level:0 until:ingame=0:900: 900"; done;; *) P="$P until:ingame=1:3000:X 30 hd:- 200 R60 100 !count-level-$n hd:level_1-1_$n";; esac
     ( play "count-$n" "$P" ) || C=1; done; exit $C;;
+plan) play plan "$4";;
 soak) for _ in $(seq 600); do port || break; sleep 1; done; port && { echo "port 4374 is in use"; exit 1; }
   if [ "$SOAK_REAL" = 1 ]; then T="$B/settings.toml"; grep -q '^volume' "$T" || { echo "no volume in $T"; exit 1; }
     cp "$T" "$T.keep"; trap '[ -n "$R" ] && kill $R 2>/dev/null; mv "$T.keep" "$T"' EXIT; sed -i '' 's/^volume *=.*/volume = 0/' "$T"; export SOAK_VOLUME=0

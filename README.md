@@ -172,7 +172,7 @@ own disc: none is in the kit.
 Two passes make them. The first rounds the outlines. The second is an AI, [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN):
 the launcher downloads it once from its own page (about 50 MB) and runs it on your computer. It needs a graphics card with Vulkan
 or Metal; without one, the first pass is used alone. To use the first pass alone, turn the second
-off in the options of the mod before you turn HD on: pictures that were already made with both passes are kept.
+off in the options of the mod before you turn HD on (1 minute 26 on a MacBook Pro M1, 92 MB): pictures that were already made with both passes are kept.
 The AI program stays in `~/.cache/psxrecomp/imports` (Windows: `%LOCALAPPDATA%\psxrecomp\imports`): delete it there if you no
 longer want it.
 

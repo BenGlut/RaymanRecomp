@@ -23,6 +23,7 @@ State on 2026-12-26: version 0.1.0 is released. A script played it; no person ha
 | The first level of worlds 1 to 5 starts and shows its HD pictures; a few steps in each, reached by writing the place on the map | kit of 0.2.0, Mac mini |
 | HD pack of the whole disc: 1001 pictures, 462 MB, 345 s | Mac mini |
 | The 0.2.0 kit set up from the disc (111 s on M4, 171 s on M1), then the launcher's HD switch: one click makes the 1001 pictures with a progress bar, PLAY shows them. 417 s with the download of the AI program (M1), 280 s without (M4) | kit of GitHub run 51952312561, both Macs, hidden launcher |
+| The first pass alone, chosen by a click before the switch: 607 pictures, 92 MB, 86 s, no AI program downloaded; PLAY shows them | kit of GitHub run 51952312561, MacBook Pro M1, hidden launcher |
 | Speed with that pack, 4x, 4 minutes of random play in level 1-1: 49.75 pictures a second (slowest half minute 49.74), 0 sound gaps; memory 2.1 GB, 0.8 GB without | Mac mini, hidden window |
 | French and German: language menu, map, first level, pause | Mac mini, played by a script |
 

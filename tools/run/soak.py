@@ -27,7 +27,8 @@ MOVES = [('R', 1.2, 6), ('R+X', .5, 6), ('L', .6, 2), ('L+X', .4, 2), ('X', .3, 
 def memory(name):                       # what macOS counts, by region; it stops the game for a moment, so never inside the measure
     t = subprocess.run(['vmmap', '-summary', pid], capture_output=True, text=True).stdout; open(f'logs/memory-{name}.txt', 'w').write(t)
     print(f'memory, {name}:', *[' '.join(l.split()) for l in t.splitlines() if l.startswith(('Physical footprint', '__DATA ', 'MALLOC_', 'IOKit', 'IOAccelerator', 'TOTAL '))], sep='\n   ', flush=True)
-memory('start'); t0 = last = time.time(); f0 = f1 = call('frame')['frame']; s0 = s1 = sound(); interp = lambda: {k: v for k, v in call('dirty_ram_stats').items() if isinstance(v, int) and k != 'id'}; print('interpreter at the start:', interp()); bad = []; n = 0; slow = 99; seen = {}
+memory('start'); time.sleep(5)      # vmmap froze the game (0.8 s on a Mac mini M4): the sound fills again before the count starts
+t0 = last = time.time(); f0 = f1 = call('frame')['frame']; s0 = s1 = sound(); interp = lambda: {k: v for k, v in call('dirty_ram_stats').items() if isinstance(v, int) and k != 'id'}; print('interpreter at the start:', interp()); bad = []; n = 0; slow = 99; seen = {}
 while time.time() - t0 < float(sys.argv[1]) * 60:
     if value('ingame') == 1:
         keys, sec, _ = random.choices(MOVES, [m[2] for m in MOVES])[0]; press(keys, sec * random.uniform(.6, 1.6), .1)
