@@ -5,7 +5,8 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 ## 0.2.0 - not released
 
 HD pictures, made on your computer from your own disc: one switch in the launcher, "HD Textures (from your disc)", off by default. Two passes: the first
-rounds the outlines, the second is an AI that draws the picture 4 times larger. 3 to 6 minutes, once, and 460 MB (Mac mini M4). The game keeps its full
+rounds the outlines, the second is an AI that draws the picture 4 times larger. 5 minutes (Mac mini M4) to 7 minutes (MacBook Pro M1, with
+the AI's download), once, and 460 MB. The game keeps its full
 speed. The far backdrops and the full-screen pictures (loading screens, transitions) stay as they are: the game does not draw them as textures.
 
 ## 0.1.0 (2026-12-26)

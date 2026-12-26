@@ -2,7 +2,7 @@
 """film_hd.py <folder> <buttons.txt> [first picture] [pictures]: the buttons of a take of film.py played again from power-on, and every picture kept as the window
 shows it (f0000.png and up). FILM_BEFORE=<buttons of level 1-1>: the take is of level 1-2 (scout.py). Run it twice through run.sh with PSX_X_DEBUG_PAUSE=1 and GAME_RES=4x, once with GAME_HD=<pack>: same buttons, same guest frames.
 places.txt has the guest frame and where Rayman is at each picture: the two files must be equal (cmp). sound.wav is the game's sound of the same pictures."""
-import os, struct, sys, zlib
+import os, struct, sys, time, zlib
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pilot
@@ -25,6 +25,7 @@ def smaller(path):
 packer = ThreadPoolExecutor(3); jobs = []
 tap = lambda: call('audio_wav', path=f'{W}/logs/one.wav', tap=0, start=-1, count=1)['tap_total']
 pilot.scene(os.environ.get('FILM_BEFORE')); places = []
+time.sleep(3)                       # the program writes "Loaded slot 2" over the picture for 2 seconds of the clock; the game itself is paused
 for i, k in enumerate(keys[:last]):
     if i >= first:
         a = call('present_shot_seq')['seq']; r = call('present_shot', path=f'{OUT}/f{i - first:04d}.png')

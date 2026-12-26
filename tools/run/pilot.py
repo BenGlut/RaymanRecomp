@@ -5,6 +5,7 @@ save1 load1 = save state, slot 1; until:menu=1:3000:X = press X every 40 frames 
 R+X?fx>450 = hold both, frame by frame, until the feet are past 450 (any value printed by log, > < = !; etat 2 = in the air);
 @start = the plan in tools/run/plans/start.txt (# starts a remark); is:level=2 = stop with an error if it is not so;
 log = print the values; objects = list the level's objects; map = the level's blocks as text; on the world map go:2.5 = the first place leads to world 2, level 5; in a level level:5 = go to level 5 of this world, level:0 = to the map; vram:x = the video memory to logs/x.vram; dump:1, dump:0 = keep each picture that the game draws in the texture pack's folder dumps (needs a pack);
+hd:name = the draws with an HD picture since the last hd: word;
 music:300 = 300 frames, with each piece of music: track, from and to in seconds, seconds heard; password:4 = type the password that opens the map up to place 4 (Bongo Hills); fade:200 = the CD volume every 5 frames; quiet:200 = is there any sound? wav:name = the last sound (needs build.sh measure). Buttons: X O Q(square) T U D L R S(start) E(select) L1 L2 R1 R2."""
 import glob, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -122,7 +123,7 @@ def connect():
         except (OSError, ValueError): time.sleep(0.5)
     r = call('pause')
     if not r.get('ok'): sys.exit(f'FAILED: {r} (PSX_X_DEBUG_PAUSE=1 is missing)')
-old = {}
+old = {}; counted = 0, 0
 def go_to(world, level):                    # the first place of the map leads to this level: write it on the map, then press X
     for o, v in ((10, world), (11, level)): call('write_ram', addr=hex(0x801C281C + o), val=hex(v))
 def level_now(n):                           # in a level: the game goes to level n of this world; 0 = back to the map
@@ -151,6 +152,9 @@ def run(plan):
         elif w[0] == '!': shot(w[1:])
         elif w == 'log': log(True)
         elif w.startswith('dump:'): call('hd_textures', dump=int(w[5:])); step(2); r = call('hd_textures'); print('  HD:', {k: r.get(k) for k in ('dump', 'replacement_count', 'draw_queries', 'matched_draws', 'applied_draws', 'dumped_textures', 'diagnostic')}, flush=True)
+        elif w.startswith('hd:'):              # since the last hd: word, the draws that found an HD picture, of all the draws with a texture
+            global counted
+            r = call('hd_textures'); now = r['matched_draws'], r['draw_queries']; print('COUNT', w[3:].replace('_', ' '), '|', now[0] - counted[0], now[1] - counted[1], flush=True); counted = now
         elif w.startswith('password:'): type_password(int(w[9:]))
         elif w.startswith('music:'): music(int(w[6:]))
         elif w.startswith('fade:'): fade(int(w[5:]))

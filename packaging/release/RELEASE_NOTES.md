@@ -2,7 +2,7 @@ Rayman (Europe, SLES-00049) as a native program, now with **HD pictures made on 
 
 **New in 0.2.0: HD Textures (from your disc)**, one switch in the launcher (MODS), off by default. Turn it on: the pictures are made once, with a progress bar, then press
 PLAY. The first pass rounds the outlines; the second is an AI (Real-ESRGAN, about 50 MB, downloaded once from its own page) that draws every picture 4 times larger.
-It takes 3 to 6 minutes and 460 MB (Apple M4). No picture of the game is in the kit.
+It took 7 minutes on a MacBook Pro M1 with that download, 5 minutes on a Mac mini M4 that had it already, and 460 MB. No picture of the game is in the kit.
 
 **You need your own disc**, as a `.cue` file with its 51 `.bin` files. **No BIOS file is needed**: the free OpenBIOS is in the kit. No game code,
 picture, sound or BIOS of Sony is in it.
@@ -12,9 +12,9 @@ picture, sound or BIOS of Sony is in it.
 
 | Tested | macOS (Apple Silicon) | Windows | Linux |
 |---|---|---|---|
-| Kit opens | TO CHECK | TO CHECK | not tested |
-| Kit set up from a disc | TO CHECK | not tested | not tested |
-| HD switch: download, both passes, then PLAY | TO CHECK | not tested | not tested |
+| Kit opens | yes | yes, on a clean Windows, without a disc | not tested |
+| Kit set up from a disc | yes, on two Macs (M1, M4) | not tested | not tested |
+| HD switch: download, both passes, then PLAY | yes | not tested; the tool runs on a made-up picture | not tested; the tool runs on a made-up picture |
 | 30 minutes at full speed with HD, no sound gap | TO CHECK | not tested | not tested |
 | Language menu, map and start of the first level in English, French and German | yes | not tested | not tested |
 | First level, start to end; new game saved, then loaded after a restart | yes, with 0.1.0 | not tested | not tested |

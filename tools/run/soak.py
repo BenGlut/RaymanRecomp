@@ -8,13 +8,17 @@ from dbg import call
 from pilot import pad, shot, value
 if len(sys.argv) < 2: sys.exit(__doc__)
 def press(keys, sec=0.1, rest=0.25): call('set_input', port=1, buttons=hex(pad(keys))); time.sleep(sec); call('clear_input'); time.sleep(rest)
-def sound(): a = call('audio_stats'); return a['underruns'] + a['out']['underruns'], a['out']['overflow_drops'], a['taps'][2]['audible']
+ZERO = os.environ.get('SOAK_VOLUME') == '0'      # the program's volume is at zero (player.sh with SOAK_REAL=1): nothing may reach the speakers, the music is heard inside
+def sound():
+    a = call('audio_stats')
+    if ZERO and a['taps'][2]['nonzero']: sys.exit('FAILED: not silent, stopped at once')
+    return a['underruns'] + a['out']['underruns'], a['out']['overflow_drops'], a['taps'][0 if ZERO else 2]['audible']
 for _ in range(120):
     try: call('frame'); break
     except (OSError, ValueError): time.sleep(0.5)
 else: sys.exit('FAILED: the debug server never answered')
 random.seed(1995); pid = subprocess.check_output(['lsof', '-t', '-iTCP:4374', '-sTCP:LISTEN'], text=True).split()[0]
-print('video:', call('vblank_rate')); time.sleep(36); press('X'); T0 = time.time()
+print('video:', call('vblank_rate')); [(time.sleep(1), sound()) for _ in range(36)]; press('X'); T0 = time.time()
 while value('ingame') != 1:
     if time.time() - T0 > 240: shot('stuck'); sys.exit(f'FAILED: no level after 4 minutes, menu {value("menu")}')
     press('X' if value('menu') else 'S', rest=1.2)

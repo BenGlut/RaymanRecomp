@@ -165,7 +165,8 @@ The game can draw its ground, its objects and its characters 4 times larger. The
 own disc: none is in the kit.
 
 1. In the launcher, open **MODS** and turn on **HD Textures (from your disc)**. It is off by default.
-2. Wait for the progress bar: 3 to 6 minutes on an Apple M4, once. It needs 460 MB of disk.
+2. Wait for the progress bar, once: 7 minutes on a MacBook Pro M1 with the AI's download, 5 minutes on a Mac mini M4 that had it already.
+   It needs 460 MB of disk.
 3. Click **▶ PLAY**.
 
 Two passes make them. The first rounds the outlines. The second is an AI, [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN):

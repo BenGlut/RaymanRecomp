@@ -1,15 +1,17 @@
 #!/bin/bash
-# player.sh <kit.zip> <new folder> <setup|settings|play|hdlook|hd|soak|all>: what a new player does with the kit, hidden and silent. Heavy: start it with tools/heavy_lock.sh rayman-player.
+# player.sh <kit.zip> <new folder> <setup|settings|play|hdlook|hd|count|soak|all>: what a new player does with the kit, hidden and silent. Heavy: start it with tools/heavy_lock.sh rayman-player.
 # The new folder goes under remote/ (git and shared/remote.sh leave it alone): it weighs 1 GB.
 #  setup: unzip, open the program, first picture of the setup window. SETUP_CLICK="x,y" then clicks Generate & rebuild, and the game's window must open by itself.
 #    SETTING_CLICK="x,y" before it: the setup program is opened a first time, that point of its settings is clicked, and it is closed (rule C23).
 #  settings: open the built program again and change one setting there (SETTING_CLICK="x,y"): the saves then move to build-release/saves.
 #  play: press PLAY in that window, then the plans: first menu to the end of level 1-1; close, start again, load the saved game.
 #  soak: press PLAY, then 30 minutes at normal speed (tools/run/soak.py). full30: setup, then soak, for a machine where nothing else runs.
+#    SOAK_REAL=1: on the real sound device with the program's volume at zero, after one minute on the test device that proves the silence.
 #  hdlook: the page MODS with "HD Textures (from your disc)" chosen: a picture to read the places of its options.
 #  hd: click its switch, wait for the pack, PLAY, a picture of the first level and what the game took from the pack. OPTION_CLICK="x,y" is clicked before (pass 2 on or off).
 #    HD_CLICK="x,y": where the switch is (default 65,586). The AI program is kept for the whole computer in
 #    ~/.cache/psxrecomp/imports: XDG_CACHE_HOME=<empty folder> makes pass 2 download it again, as for a new player.
+#  count: with HD on, the draws that found an HD picture, scene by scene, in the three languages and in the first level of each world: docs/hd-coverage.json.
 #  all: setup, play, then a picture of the settings.
 source "$(dirname "$0")/env.sh"; Z="$1"; K="$2"; L="$W/logs/player"; mkdir -p "$L"; CUE="$W/$(ls ISO/*.cue | head -1)"; B="$K/build-release"
 export SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy PSX_VSYNC=0
@@ -39,10 +41,20 @@ hd) P="$B/mods/texture-packs/SLES-00049-dualpass"; AI="${XDG_CACHE_HOME:-$HOME/.
   ( cd "$B" && LNG_TEST_HIDDEN=1 LNG_SCRIPT="${S}wait:90;shot:$L/hd0.png;wait:510;shot:$L/hd1.png;wait-ready;wait:60;shot:$L/hd2.png;quit" ./Rayman --disc "$CUE" > "$L/hd.log" 2>&1 ); echo "launcher: exit $?, $(( $(date +%s) - T )) s"
   on || { echo "FAILED: the switch is not on"; exit 1; }; [ -f "$P/status.txt" ] || { echo "FAILED: no pack was made"; tail -5 "$L/hd.log" | cut -c1-300; exit 1; }
   echo "after: $(cat "$P/status.txt"); $(ls "$P/rayman-texture-replacements" | wc -l) files, $(du -sh "$P" | cut -f1); AI cache: $(ls "$AI" 2>/dev/null | tr '\n' ' ')"; play hdplay "@start @new_game until:ingame=1:3000:X 200 !!hd dump:0"; cp logs/shots/hd.png "$L/hd-level.png"; grep "preloaded" "$L/hdplay.log" | cut -c1-200;;
+count) plan() { sed -e 's/#.*//' "tools/run/plans/$1.txt" | tr '\n' ' '; }; C=0
+  S="$(plan start)"; L1="$(plan level1)"; L1="${L1/until:level=2/hd:level_1-1 until:level=2}"; NOW="${COUNTS:-en fr de worlds}"
+  for n in $NOW; do case $n in en) D="";; fr) D="D4 20";; de) D="D4 20 D4 20";; esac
+    P="${S/\!language X4/$D 30 !count-$n X4} hd:start,_film_and_title_$n @new_game hd:menus_and_map_$n"
+    case $n in en) P="$P $L1 hd:between_1-1_and_1-2 100 R38 R+X16 R30 100 !count-1-2 hd:level_1-2";; worlds) P="$(plan start) @new_game hd:-"; for w in 1 2 3 4 5 6; do P="$P go:$w.1 until:ingame=1:3000:X 30 hd:- 200 R60 100 is:world=$w !count-w$w hd:world_$w,_level_1 level:0 until:ingame=0:900: 900"; done;; *) P="$P until:ingame=1:3000:X 30 hd:- 200 R60 100 !count-level-$n hd:level_1-1_$n";; esac
+    ( play "count-$n" "$P" ) || C=1; done; exit $C;;
 soak) for _ in $(seq 600); do port || break; sleep 1; done; port && { echo "port 4374 is in use"; exit 1; }
+  if [ "$SOAK_REAL" = 1 ]; then T="$B/settings.toml"; grep -q '^volume' "$T" || { echo "no volume in $T"; exit 1; }
+    cp "$T" "$T.keep"; trap '[ -n "$R" ] && kill $R 2>/dev/null; mv "$T.keep" "$T"' EXIT; sed -i '' 's/^volume *=.*/volume = 0/' "$T"; export SOAK_VOLUME=0
+    echo "== test device, one minute"; SOAK_REAL=0 SOAK_MIN=1.1 "$0" "$Z" "$K" soak > "$L/soak-silent.txt" 2>&1 || { tail -5 "$L/soak-silent.txt"; echo "FAILED: the silence is not proven"; exit 1; }
+    grep "minutes," "$L/soak-silent.txt"; echo "== real device"; export SDL_AUDIO_DRIVER=coreaudio SDL_AUDIODRIVER=coreaudio; for _ in $(seq 60); do port || break; sleep 1; done; fi
   ( cd "$B" && PSX_DEBUG_SERVER=1 PSX_X_INPUT_INJECT_FULL=1 LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:60;play" exec ./Rayman --hidden-window --debug-port 4374 --disc "$CUE" ) > "$L/soak.log" 2>&1 & R=$!
   for _ in $(seq 120); do port && break; kill -0 $R 2>/dev/null || break; sleep 0.5; done
-  uptime; "$PY" tools/run/soak.py "${SOAK_MIN:-30}"; c=$?; uptime; kill $R 2>/dev/null; wait $R 2>/dev/null; R=""; grep -v "overflow dropped" "$L/soak.log" | tail -4 | cut -c1-250; exit $c;;
+  uptime; "$PY" tools/run/soak.py "${SOAK_MIN:-30}"; c=$?; uptime; kill $R 2>/dev/null; wait $R 2>/dev/null; R=""; grep -i "audio.*driver\|audio device\|sound device" "$L/soak.log" | head -3; grep -v "overflow dropped" "$L/soak.log" | tail -4 | cut -c1-250; exit $c;;
 full30) T=$(date +%s); "$0" "$Z" "$K" setup || exit 1; T=$(( $(date +%s) - T )); [ $T -gt 660 ] && { echo "the setup took $T s: no time left for 30 minutes in this job, start soak alone"; exit 3; }; exec "$0" "$Z" "$K" soak;;
 all) "$0" "$Z" "$K" setup || exit 1; "$0" "$Z" "$K" play; r=$?; "$0" "$Z" "$K" settings; exit $r;;
 *) sed -n 2,9p "$0"; exit 2;;

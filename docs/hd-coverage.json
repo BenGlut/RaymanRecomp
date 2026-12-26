@@ -1,0 +1,36 @@
+{
+ "version": "0.2.0",
+ "where": "the macOS kit of GitHub run 51952312561, Mac mini M4, OpenGL 4x, both passes, played by a script; the first levels of worlds 1 to 6 were reached by writing the place on the map",
+ "scenes": {
+  "start, film and title en": [49152, 49632],
+  "menus and map en": [167856, 172144],
+  "level 1-1": [433246, 442694],
+  "between 1-1 and 1-2": [66074, 66074],
+  "level 1-2": [76196, 76196],
+  "start, film and title fr": [63312, 63792],
+  "menus and map fr": [132204, 136492],
+  "level 1-1 fr": [143232, 143232],
+  "start, film and title de": [60796, 61276],
+  "menus and map de": [125336, 129624],
+  "level 1-1 de": [143232, 143232],
+  "world 1, level 1": [143232, 143232],
+  "world 2, level 1": [86394, 86394],
+  "world 3, level 1": [103288, 103288],
+  "world 4, level 1": [98336, 98336],
+  "world 5, level 1": [105816, 105816],
+  "world 6, level 1": [146194, 146194],
+  "maps and loading screens on the way to these levels": [707076, 787428]
+ },
+ "files": {
+  "looked_at": 236,
+  "with_pictures": 163,
+  "read_by_the_tool": 90
+ },
+ "left_out": [
+  "Backdrops (30 files IMA/FND): 16 bit pictures that the game writes straight into the picture on screen, not a texture. The drawings that move in front of them are in the pack.",
+  "Full-screen and story pictures (32 files .R16, VAC.XXX, PRE.XXX): 16 bits, no colour table. Between two screens the game cuts them into cells that count as draws: these are the draws without an HD picture.",
+  "Films (8 files .STR): video.",
+  "The program (SLES_000.49) holds one picture, the debug font of the Sony library: the game was never seen to draw it.",
+  "The other 73 files hold no picture: 50 of music (CD audio), 15 of sounds, 3 texts of the credits, 5 of tables and text."
+ ]
+}

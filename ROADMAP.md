@@ -19,13 +19,15 @@ State on 2026-12-26: version 0.1.0 is released. A script played it; no person ha
 | Music: track 2 heard to its end; tracks 3 and 8 follow each other and start again; fades | Mac mini, program built from source; track, position and volume read in the game |
 | Memory: what the program asks for stays the same during the 30 minutes (765 MB, most of it for the debug server that players do not have) | kit, Mac mini |
 | HD pictures: every texture drawn from power-on to the first level has one: English 52 of 52, French 30 of 30, German 33 of 33 (sheet and colours) | Mac mini, program built from source, hidden window |
+| HD counted in the running game, scene by scene: [docs/hd-coverage.json](docs/hd-coverage.json). All 236 files of the disc were looked at | kit of 0.2.0, Mac mini |
+| The first level of worlds 1 to 5 starts and shows its HD pictures; a few steps in each, reached by writing the place on the map | kit of 0.2.0, Mac mini |
 | HD pack of the whole disc: 1001 pictures, 462 MB, 345 s | Mac mini |
-| The launcher's HD switch: one click makes the pack in 203 s with a progress bar, PLAY shows it | Mac mini, hidden launcher; the download of the AI program was not tried |
+| The 0.2.0 kit set up from the disc (111 s on M4, 171 s on M1), then the launcher's HD switch: one click makes the 1001 pictures with a progress bar, PLAY shows them. 417 s with the download of the AI program (M1), 280 s without (M4) | kit of GitHub run 51952312561, both Macs, hidden launcher |
 | Speed with that pack, 4x, 4 minutes of random play in level 1-1: 49.75 pictures a second (slowest half minute 49.74), 0 sound gaps; memory 2.1 GB, 0.8 GB without | Mac mini, hidden window |
 | French and German: language menu, map, first level, pause | Mac mini, played by a script |
 
 An earlier run of 30 minutes, with large builds beside it on the same Mac, had 40 sound gaps in four moments.
-The Windows kit was unpacked and its program and tools started on a clean Windows, without a disc.
+The Windows kit was unpacked and its program and tools started on a clean Windows, without a disc. For 0.2.0 the HD tool also ran there and on Linux, on a made-up picture.
 
 ## Not tested
 
@@ -35,17 +37,13 @@ Everything after the start of level 1-2, except the start of Bongo Hills; the en
 
 Each step is finished when it is proven, and written in the table above with where and how.
 
-1. **Film of level 1-1** from the public kit, 50 pictures a second with the game's sound, for the README and the game page.
-2. **HD pictures from the player's disc** (0.2.0). One switch in the launcher.
-   - Three pictures of the same moment: original, pass 1, both passes. Edges of the sprites and steadiness of the animations decide.
-   - Every picture that the game sends to video memory in the menus, the texts and one level of each world is in the pack, or its absence is explained.
-   - The pack of the whole disc: time, size, and the game's speed with it.
-3. **Second world**: its start is proven. Left: its first level to the end, and a memory card with this world open, loaded after a restart
+1. **Second world**: its start is proven. Left: its first level to the end, and a memory card with this world open, loaded after a restart
    (a game started by password has no card).
-4. **French and German**: the menus and the start of the first level are proven. Left: the texts of the later levels.
-5. **One level of each other world**, then the last boss and the ending.
-6. **A person plays**, with a real gamepad. Windows and Linux with a real disc: players' reports.
-7. New film with the HD pictures.
+2. **French and German**: the menus and the start of the first level are proven. Left: the texts of the later levels.
+3. **One level of each other world**, then the last boss and the ending.
+4. **A person plays**, with a real gamepad. Windows and Linux with a real disc: players' reports.
+5. **HD for the far backdrops and the full-screen pictures**: the framework has no way to replace a 16-bit picture that the game writes straight to
+   the screen. It is a proposal to make to psxrecomp first.
 
 Studies, without a date:
 

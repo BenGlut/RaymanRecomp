@@ -65,6 +65,10 @@ PS1_Music_Complete_data 0x801FAB80, PS1_CurTrack 0x801FC6E0, ray 0x801F8E50, xma
   without HD and without a word. Tried in a hidden launcher on the Mac mini: a click on the switch makes the 1001 pictures in 203 s with a progress bar, the same files
   as the command line; PLAY then shows them. The AI program is kept for the whole computer in `~/.cache/psxrecomp/imports/rayman-hd`, not in the game's folder: a second copy of the game does not
   download it again.
+- Every file of the disc was looked at (2026-12-26): of 236, 163 hold pictures and the tool enlarges those of 90 (`RAY.XXX`, `INI.XXX`, `LET2.IMG`, 6 worlds, 81 levels). The others are the 30
+  backdrops, 34 files of full-screen pictures, 8 films and the program, whose one picture is the debug font of Sony's library, never seen in the game. No header of a TIM picture or of a memory card icon in any file but the music and the films, which were not searched for them.
+- `player.sh <kit> <folder> count` counts the draws that found an HD picture, scene by scene (`docs/hd-coverage.json`). In a level: all of them. Before a level the loading screen gives 9448 draws without one, always
+  the same number: the 16-bit picture cut into cells.
 - Speed with the whole pack, 4x, hidden window, 4 minutes of random play in level 1-1 on the Mac mini: 49.75 pictures a second, slowest half minute 49.74, 0 sound gaps;
   without it 49.75 and 49.72. Memory at the end: 2.1 GB with the pack, 0.8 GB without (both with the debug server).
 - Every colour of the game has bit 15 set. The smoothed outline adds dots over texels that are empty on the disc; their transparency is 127, by which the
