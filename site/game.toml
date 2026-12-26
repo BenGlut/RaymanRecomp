@@ -1,4 +1,4 @@
-# Draft: this game is not on the site. Nothing was built or played yet; every "untested" and "Not tested yet" below is to be replaced by a measure.
+# Facts for the public site. "played" = the game was played on that system; "built" = a kit was built and checked there; "untested" = neither.
 schema = 1
 id = "rayman"
 name = "Rayman Recompiled"
@@ -33,10 +33,61 @@ memory = ""
 measured_on = ""
 
 [systems]
-macos = "untested"
+macos = "played"
 windows = "untested"
 linux = "untested"
 
+[[controls]]
+pad = "D-pad"
+action = "Move, crouch, climb"
+
+[[controls]]
+pad = "Cross"
+action = "Jump; choose in the menus"
+
+[[controls]]
+pad = "Square"
+action = "Fist, once the fairy has given it"
+
+[[controls]]
+pad = "Circle"
+action = "Action"
+
+[[controls]]
+pad = "Start"
+action = "Pause"
+
 [[status]]
-area = "The whole game"
+area = "Language menu, film, title and file menus"
+state = "Works"
+
+[[status]]
+area = "First level, from start to end"
+state = "Works"
+
+[[status]]
+area = "Later levels, the other worlds, the ending"
 state = "Not tested yet"
+
+[[status]]
+area = "Music from the disc: tracks, loops and fades of the first two levels"
+state = "Works"
+
+[[status]]
+area = "Memory card: a new game saved, then loaded after a restart"
+state = "Works"
+
+[[status]]
+area = "Memory card: a save made later in the game"
+state = "Not tested yet"
+
+[[status]]
+area = "Speed"
+state = "Full speed (50 Hz PAL)"
+
+[[status]]
+area = "A real controller"
+state = "Not tested yet"
+
+[[known_issues]]
+text = "In the language menu, only Cross chooses; Start does nothing."
