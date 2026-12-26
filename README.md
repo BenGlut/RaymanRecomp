@@ -22,10 +22,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/readme/hero.jpg" alt="Rayman runs beside the lake of the first level and collects blue orbs" width="760">
+  <img src="docs/readme/hero.webp" alt="Rayman runs beside the lake of the first level and collects blue orbs" width="760">
 </p>
 
-<p align="center"><sub>Recorded from this port.</sub></p>
+<p align="center"><sub>Recorded from this port at 50 pictures a second.</sub></p>
 
 <div align="center">
 
