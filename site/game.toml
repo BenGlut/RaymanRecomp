@@ -8,7 +8,7 @@ serial = "SLES-00049"
 region = "Europe (PAL)"
 languages = ["en", "fr", "de"]
 summary = "The 2D platform game, built on your computer from your own disc."
-saves = "saves or build-release/saves"
+saves = "saves` / `build-release/saves"
 after_build = ["Confirm BIOS and Disc", "PLAY"]
 
 [image]
@@ -37,6 +37,23 @@ macos = "played"
 windows = "untested"
 linux = "untested"
 
+[hd]
+method = "none"
+switch = ""
+command = ""
+ai_pass = false
+time = ""
+size = ""
+needs = []
+
+[[adds]]
+id = "computer"
+text = "A program of its own, not an emulator, with the music read from your own disc"
+
+[[adds]]
+id = "disc"
+text = "The free OpenBIOS is in the kit: no BIOS file to look for"
+
 [[controls]]
 pad = "D-pad"
 action = "Move, crouch, climb"
@@ -59,11 +76,11 @@ action = "Pause"
 
 [[status]]
 area = "Language menu, film, title and file menus"
-state = "Works"
+state = "Works, played by a script on macOS"
 
 [[status]]
 area = "First level, from start to end"
-state = "Works"
+state = "Works, played by a script on macOS"
 
 [[status]]
 area = "Later levels, the other worlds, the ending"
@@ -71,11 +88,11 @@ state = "Not tested yet"
 
 [[status]]
 area = "Music from the disc: tracks, loops and fades of the first two levels"
-state = "Works"
+state = "Works, played by a script on macOS"
 
 [[status]]
 area = "Memory card: a new game saved, then loaded after a restart"
-state = "Works"
+state = "Works, played by a script on macOS"
 
 [[status]]
 area = "Memory card: a save made later in the game"
@@ -91,3 +108,6 @@ state = "Not tested yet"
 
 [[known_issues]]
 text = "In the language menu, only Cross chooses; Start does nothing."
+
+[[known_issues]]
+text = "So far the game has only been played by a script on macOS, not by a person."

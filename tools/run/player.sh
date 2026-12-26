@@ -1,8 +1,9 @@
 #!/bin/bash
-# player.sh <kit.zip> <new folder> <setup|settings|play>: what a new player does with the kit, hidden and silent. Heavy: start it with tools/heavy_lock.sh rayman-player.
+# player.sh <kit.zip> <new folder> <setup|settings|play|all>: what a new player does with the kit, hidden and silent. Heavy: start it with tools/heavy_lock.sh rayman-player.
 #  setup: unzip, open the program, first picture of the setup window. SETUP_CLICK="x,y" then clicks Generate & rebuild, and the game's window must open by itself.
 #  settings: open the built program again and change one setting there (SETTING_CLICK="x,y"): the saves then move to build-release/saves.
 #  play: press PLAY in that window, then the plans: first menu to the end of level 1-1; close, start again, load the saved game.
+#  all: setup, play, then a picture of the settings.
 source "$(dirname "$0")/env.sh"; Z="$1"; K="$2"; L="$W/logs/player"; mkdir -p "$L"; CUE="$W/$(ls ISO/*.cue | head -1)"; B="$K/build-release"
 export SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy PSX_VSYNC=0
 R=""; trap '[ -n "$R" ] && kill $R 2>/dev/null' EXIT
@@ -23,5 +24,6 @@ setup) [ -e "$K" ] && { echo "$K exists"; exit 2; }; mkdir -p "$K" && unzip -q "
   ls -la build-release/Rayman; du -sh .;;
 settings) ( cd "$B" && LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:60;view:settings;wait:60;shot:$L/set1.png;${SETTING_CLICK:+click:$SETTING_CLICK;wait:60;shot:$L/set2.png;}quit" ./Rayman --disc "$CUE" > "$L/settings.log" 2>&1 ); ls -la "$K/settings.toml" "$B/settings.toml" 2>&1;;
 play) play first "@start @new_game @level1"; find "$K" -name "card1.mcd" -exec ls -la {} \;; play again "@start @load_game"; find "$K" -name "card1.mcd" -exec ls -la {} \;;;
-*) sed -n 2,5p "$0"; exit 2;;
+all) "$0" "$Z" "$K" setup || exit 1; "$0" "$Z" "$K" play; r=$?; "$0" "$Z" "$K" settings; exit $r;;
+*) sed -n 2,6p "$0"; exit 2;;
 esac
