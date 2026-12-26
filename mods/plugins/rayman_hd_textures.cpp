@@ -80,9 +80,13 @@ bool up_to_date(const Pack& pack, bool want_ai, const std::string& gpu) {
 
 fs::path find_tool(const fs::path& app) {
     std::error_code ec;
-    for (const fs::path& dir : {app / ".." / "tools" / "assets", app / "tools" / "assets",
-                                fs::u8path(RAY_SOURCE_DIR) / "tools" / "assets"})
+    for (const fs::path& dir : {app / ".." / "tools" / "assets", app / "tools" / "assets"})
         if (fs::is_regular_file(dir / kTool, ec)) return dir / kTool;
+    /* Written into the program by the compiler: on Windows a folder with an accent may not be UTF-8 here, and u8path then throws. */
+    try {
+        const fs::path dir = fs::u8path(RAY_SOURCE_DIR) / "tools" / "assets";
+        if (fs::is_regular_file(dir / kTool, ec)) return dir / kTool;
+    } catch (const std::exception&) {}
     return {};
 }
 
@@ -104,11 +108,17 @@ SDL_Process* start(const std::vector<std::string>& args) {
     return process;
 }
 
-/* The Python that built the game, then the usual names. */
-SDL_Process* start_tool(std::vector<std::string> args) {
+/* The Python that built the game, the one beside the game (it is found where the first path is damaged, or the kit was moved), then the usual names. */
+SDL_Process* start_tool(std::vector<std::string> args, const fs::path& app) {
     std::vector<std::string> pythons;
     if (const char* env = std::getenv("RETCOMM_PYTHON")) pythons.push_back(env);
-    pythons.insert(pythons.end(), {RAY_PYTHON, "python3", "python"});
+    pythons.push_back(RAY_PYTHON);
+    std::error_code ec;
+    for (const char* name : {"python.exe", "bin/python3"}) {
+        const fs::path python = app / "overlay_toolchain" / "python" / name;
+        if (fs::is_regular_file(python, ec)) pythons.push_back(psx_path::utf8(python));
+    }
+    pythons.insert(pythons.end(), {"python3", "python"});
     for (const std::string& python : pythons) {
         args[0] = python;
         if (SDL_Process* process = start(args)) return process;
@@ -184,7 +194,7 @@ bool prepare(const ModPrepareContext& context, std::map<std::string, fs::path>&,
                                      "--out", psx_path::utf8(pack), "--launcher"};
     if (want_ai) args.insert(args.end(), {"--ai", "--ai-cache", psx_path::utf8(context.cache_root / "rayman-hd")});
     if (want_ai && gpu != "auto") args.insert(args.end(), {"--gpu", gpu});
-    SDL_Process* process = start_tool(std::move(args));
+    SDL_Process* process = start_tool(std::move(args), context.application_dir);
     if (!process) {
         reason = "Python 3 was not found. Install it, or turn HD Textures off to play without it.";
         return false;

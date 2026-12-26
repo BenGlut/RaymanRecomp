@@ -1,4 +1,8 @@
-The first version to play of Rayman (Europe, SLES-00049) as a native program. Early work: only its beginning was played.
+Rayman (Europe, SLES-00049) as a native program, now with **HD pictures made on your computer from your own disc**. Still early work: only its beginning was played.
+
+**New in 0.2.0: HD Textures (from your disc)**, one switch in the launcher (MODS), off by default. Turn it on: the pictures are made once, with a progress bar, then press
+PLAY. The first pass rounds the outlines; the second is an AI (Real-ESRGAN, about 50 MB, downloaded once from its own page) that draws every picture 4 times larger.
+It takes 3 to 6 minutes and 460 MB (Apple M4). No picture of the game is in the kit.
 
 **You need your own disc**, as a `.cue` file with its 51 `.bin` files. **No BIOS file is needed**: the free OpenBIOS is in the kit. No game code,
 picture, sound or BIOS of Sony is in it.
@@ -8,12 +12,19 @@ picture, sound or BIOS of Sony is in it.
 
 | Tested | macOS (Apple Silicon) | Windows | Linux |
 |---|---|---|---|
-| Kit opens | yes | yes | not tested |
-| Kit set up from a disc | yes, 2 to 4 minutes | not tested | not tested |
-| Language menu, film, title | yes | not tested | not tested |
-| First level, start to end | yes | not tested | not tested |
-| New game saved, then loaded after a restart | yes | not tested | not tested |
-| 30 minutes at full speed, no sound gap | yes | not tested | not tested |
+| Kit opens | TO CHECK | TO CHECK | not tested |
+| Kit set up from a disc | TO CHECK | not tested | not tested |
+| HD switch: download, both passes, then PLAY | TO CHECK | not tested | not tested |
+| 30 minutes at full speed with HD, no sound gap | TO CHECK | not tested | not tested |
+| Language menu, map and start of the first level in English, French and German | yes | not tested | not tested |
+| First level, start to end; new game saved, then loaded after a restart | yes, with 0.1.0 | not tested | not tested |
+
+Known issues with HD on:
+- Memory: about 2.1 GB, against 0.8 GB with HD off.
+- 740 of the 1001 pictures are loaded before the game starts. The other 261 are loaded when they are first needed: the original may show for a moment.
+- The far backdrops and the full-screen pictures (loading screens, transitions) stay original: the game does not draw them as textures.
+- A few thin lines, one dot wide, can show between two ground tiles.
+- HD needs OpenGL and an internal resolution of 4x or more; the second pass needs a graphics card with Vulkan or Metal. Without one, the first pass alone is used.
 
 A script played it, not a person. The levels after the first, the other worlds, the ending, saves made later in the game and a real controller were **not** tested.
 Tell us what you see: open an issue with your system and the place in the game.

@@ -117,4 +117,7 @@ text = "In the language menu, only Cross chooses; Start does nothing."
 text = "So far the game has only been played by a script on macOS, not by a person."
 
 [[known_issues]]
+text = "HD pictures need about 2.1 GB of memory (0.8 GB without them); 261 of the 1001 pictures load late, so the original may show for a moment."
+
+[[known_issues]]
 text = "The installed game takes about 1.3 GB, because the setup keeps a copy of your disc image."

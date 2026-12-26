@@ -58,7 +58,9 @@ PS1_Music_Complete_data 0x801FAB80, PS1_CurTrack 0x801FC6E0, ray 0x801F8E50, xma
   draws 14216 have none: all of them are full-screen pictures of 16 bits that the game cuts into cells between two screens. In the level itself every draw has one.
   French: 30 pairs of 30. German: 33 of 33 (language menu, map, first level, pause).
 - The whole pack: 1001 pictures, 462 MB, made in 345 s on the Mac mini (M4, 3 jobs, 1.3 GB of memory). The framework loads up to 512 MB before the game starts:
-  740 pictures here; the other 261 load when they are first drawn. In a run through three levels 168 draws of 523874 had a picture but showed the original, most likely while it was loading.
+  740 pictures here; the other 261 load when they are first drawn. Which ones cannot be chosen from the pack: the framework walks a table keyed by signature
+  (`hd_texture_pack_preload`), and the file name is that signature. Of all the dots in the pictures 13 % are drawn, 47 % are empty and 40 % are the rest of the sheet in
+  colours that nothing uses; without those the pack would be smaller, but a sprite that the tool does not know would become invisible instead of staying original. In a run through three levels 168 draws of 523874 had a picture but showed the original, most likely while it was loading.
 - The launcher needs `PSX_LAUNCHER_MOD_COMMIT_WORKER_SAFE` (CMakeLists.txt) to make the pack. Without it the switch goes on, nothing is made, and the game starts
   without HD and without a word. Tried in a hidden launcher on the Mac mini: a click on the switch makes the 1001 pictures in 203 s with a progress bar, the same files
   as the command line; PLAY then shows them. The AI program was in its cache already: its download from the launcher was not tried.
