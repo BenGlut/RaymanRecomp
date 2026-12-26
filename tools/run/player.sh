@@ -2,7 +2,7 @@
 # player.sh <kit.zip> <new folder> <setup|settings|play|soak|all>: what a new player does with the kit, hidden and silent. Heavy: start it with tools/heavy_lock.sh rayman-player.
 # The new folder goes under remote/ (git and shared/remote.sh leave it alone): it weighs 1 GB.
 #  setup: unzip, open the program, first picture of the setup window. SETUP_CLICK="x,y" then clicks Generate & rebuild, and the game's window must open by itself.
-#    SETTING_CLICK="x,y" before it: a setting changed in the setup window (rule C23): the saves are then in build-release/saves.
+#    SETTING_CLICK="x,y" before it: the setup program is opened a first time, that point of its settings is clicked, and it is closed (rule C23).
 #  settings: open the built program again and change one setting there (SETTING_CLICK="x,y"): the saves then move to build-release/saves.
 #  play: press PLAY in that window, then the plans: first menu to the end of level 1-1; close, start again, load the saved game.
 #  soak: press PLAY, then 30 minutes at normal speed (tools/run/soak.py). full30: setup, then soak, for a machine where nothing else runs.
@@ -19,7 +19,8 @@ play() { # <name> <plan>: PLAY in the window, the plan, then stop the game
 }
 case "$3" in
 setup) [ -e "$K" ] && { echo "$K exists"; exit 2; }; mkdir -p "$K" && unzip -q "$Z" -d "$K" || exit 1; cd "$K" || exit 1; echo "VERSION $(cat VERSION)"; T=$(date +%s)
-  S="wait:120;shot:$L/setup1.png"; [ -n "$SETTING_CLICK" ] && S="$S;view:settings;wait:60;click:$SETTING_CLICK;wait:60;shot:$L/setupset.png;view:dashboard;wait:60;shot:$L/setup1b.png"; [ -n "$SETUP_CLICK" ] && S="$S;click:$SETUP_CLICK;wait:600;shot:$L/setup2.png;wait:54000" || S="$S;quit"
+  [ -n "$SETTING_CLICK" ] && { LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:120;view:settings;wait:60;click:$SETTING_CLICK;wait:60;shot:$L/setupset.png;quit" ./Rayman --disc "$CUE" > "$L/setupset.log" 2>&1; echo "after the first visit:"; ls -d settings.toml saves 2>&1; grep -H "^volume\|^dir" settings.toml; T=$(date +%s); }
+  S="wait:120;shot:$L/setup1.png"; [ -n "$SETUP_CLICK" ] && S="$S;click:$SETUP_CLICK;wait:600;shot:$L/setup2.png;wait:54000" || S="$S;quit"
   env -i KIT_PATH="$KIT_PATH" SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy HOME="$HOME" USER="$USER" TERM=xterm TMPDIR="$TMPDIR" LNG_TEST_HIDDEN=1 LNG_SCRIPT="$S" CUE="$CUE" zsh -lc 'export PATH="${KIT_PATH:-$PATH}"; echo "python3: $(python3 --version)"; exec ./Rayman --disc "$CUE"' > "$L/setup.log" 2>&1 & R=$!
   [ -z "$SETUP_CLICK" ] && { wait $R; R=""; tail -3 "$L/setup.log" | cut -c1-200; exit 0; }
   for _ in $(seq 240); do sleep 5; grep -q "game config .*build-release" "$L/setup.log" && break; kill -0 $R 2>/dev/null || break; done; sleep 10

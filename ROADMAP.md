@@ -1,6 +1,6 @@
 # Roadmap
 
-State on 2026-12-26: version 0.1.0 is ready to publish. A script played it; no person has yet.
+State on 2026-12-26: version 0.1.0 is released. A script played it; no person has yet.
 
 ## Proven, with where and how
 
@@ -9,9 +9,10 @@ State on 2026-12-26: version 0.1.0 is ready to publish. A script played it; no p
 | What | Where |
 |---|---|
 | The kit builds the game and opens it by itself, in 116 s (M4) and 201 s (M1) | both Macs |
+| The setup window opened, closed, then opened again to build: the game plays, and the memory card is in `saves` too | kit, MacBook |
 | OpenBIOS starts the game: language menu, film, title, choice of card or password | kit, both Macs |
 | Level 1-1 from power-on to the sign at its end, then level 1-2 starts, 0 unknown code | kit, both Macs |
-| A new game is on the memory card after the program was closed and opened again; loaded and started | listed on both Macs, started on the mini. A game at 0 %: a later save was not tried |
+| A new game is on the memory card after the program was closed and opened again; loaded and started | kit, both Macs. A game at 0 %: a later save was not tried |
 | 30 minutes of random play in level 1-1: 49.75 pictures a second (slowest half minute 49.70), 0 sound gaps, 0 unknown code | kit, Mac mini, nothing built beside it |
 | Real sound device: 0 gaps, 0 lost samples in 2 minutes | MacBook, program built from source, the game's own volumes at zero |
 | Music: track 2 heard to its end; tracks 3 and 8 follow each other and start again; fades | Mac mini, program built from source; track, position and volume read in the game |

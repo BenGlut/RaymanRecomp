@@ -2,7 +2,7 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
-## 0.1.0 - not released yet
+## 0.1.0 (2026-12-26)
 
 The first version to play. The game starts with the free OpenBIOS of the kit, offers English, French and German (only English was played), has its music from the disc's 50 audio
 tracks, and saves on the memory card. What was played, and on which system: [ROADMAP.md](ROADMAP.md).

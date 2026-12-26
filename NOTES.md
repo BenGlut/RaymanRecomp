@@ -42,7 +42,7 @@ with its neighbours from the map, or seams show. Tile colour tables change with 
 - https://github.com/rayman-decomp/rayman-ps1-decomp (CC0, US version; moved from fuerchter) and https://github.com/RayCarrot/rayman-ps1-modding (MIT).
 
 ## Limits
-Nothing published. The disc and anything taken from it stay on the owner's two Macs (this one and the Mac mini that builds).
+The disc and anything taken from it stay on the owner's two Macs (this one and the Mac mini that builds).
 
 ## What the runs of 2026-12-26 showed (Mac mini M4, macOS, no window, as fast as it can)
 - OpenBIOS starts the game. Order: piracy notice, language menu (only Cross chooses), jingle of track 2, film, title, choice of card or password.
