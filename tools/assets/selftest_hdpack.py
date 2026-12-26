@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """selftest_hdpack.py: make a small disc image with made-up pictures (no game data), run rayman_hdpack.py on it as the launcher does, and check
 the pack. Used by the kit tests. With --ai it also downloads Real-ESRGAN and runs pass 2; without a usable graphics card it must keep pass 1."""
-import multiprocessing, os, random, re, struct, subprocess, sys, tempfile, time, zlib
+import collections, multiprocessing, os, random, re, struct, subprocess, sys, tempfile, time, zlib
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here); sys.dont_write_bytecode = True
 import rayman_hdpack as tool, rayman_gfx as g, dualpass as d
 TOOL = os.path.join(here, 'rayman_hdpack.py'); cpp = os.path.join(here, '..', '..', 'mods', 'plugins', 'rayman_hd_textures.cpp')
@@ -16,7 +16,7 @@ def parts(*p):
     for b in p: head.append(at); at += len(b)
     return u32(*head) + b''.join(p)
 def sprite(w, h, clut, tpage, u, v, ink=0): return struct.pack('<iBBBBBBBBHHBBH', 0, 1, w, h, w, h, 0, 3, 0, clut << 6 | 48 + ink, tpage, u, v, 0)
-LETTERS = some(256 * 196)
+LETTERS = some(256 * 196); FOUND = collections.namedtuple('FOUND', 'w h px pal around rims')      # what tool.collect() says of a drawing
 FND = b'\\RAY\\IMA.XXX;1\0'
 def files():
     """a world with one level: 3 tiles in a row on its map, a round sprite of 256 colours and a letter of 16; the sheets of the first screens and of the big letters"""
@@ -50,7 +50,7 @@ def launch(disc, out, *more):                          # the launcher keeps stdi
     return subprocess.Popen([sys.executable, '-I', '-B', TOOL, disc, '--out', out, '--jobs', '2', '--launcher', *more], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
 def main():
     with tempfile.TemporaryDirectory() as t:
-        disc = os.path.join(t, 'disc.bin'); image(disc, files()); arts, sheets, joins = tool.collect(g.Disc(disc)); tiles = [a for a in arts if a.around]
+        disc = os.path.join(t, 'disc.bin'); image(disc, files()); found, sheets, joins = tool.collect(g.Disc(disc)); arts = [FOUND(*a) for a in found]; tiles = [a for a in arts if a.around]
         assert len(arts) - len(tiles) == 4 + 2 * 16 and len(tiles) == 3, 'found %d sprites and %d tiles' % (len(arts) - len(tiles), len(tiles))
         v = g.Vram(); left = v.put(0, 0, 1, 512, bytes(1030)); assert v.uploads[0].h == 511 and len(left) == 6, 'the game sends 511 rows of a sheet of 512 and goes on after row 512'
         letters = sheets[zlib.crc32(LETTERS)]['put']; assert len(letters) == 16 and all(list(q) == [(0, 0, 16, 16)] for q in letters.values()), 'a letter has a picture for each of the 16 colours of the texts'
@@ -66,17 +66,17 @@ def main():
         assert g.drops(bytes(prog[:-8])) == [] and g.drops(bytes(0x900)) == [], 'another program has no drops'
         # 4 words x 1: a drawing of 16 colours on texels 0 to 7 (bytes 0 to 3), one of 256 on bytes 3 to 5, nothing on bytes 6 and 7
         two = dict(w=4, h=1, kinds=({(0, 0, 8, 1)}, {(3, 0, 3, 1)}), near=({(0, 0, 8, 1)}, {(3, 0, 3, 1)}))
-        assert tool.other_kind(two, 1) == bytes([1, 1, 1, 0, 0, 0, 0, 0]), 'in 256 colours only the bytes that drawings of 16 colours have for themselves are empty'
-        assert tool.other_kind(two, 0) == bytes([0] * 8 + [1] * 4 + [0] * 4), 'in 16 colours only the texels that drawings of 256 colours have for themselves are empty'
+        assert d.other_kind(two['w'], two['h'], 1, two['kinds'], two['near']) == bytes([1, 1, 1, 0, 0, 0, 0, 0]), 'in 256 colours only the bytes that drawings of 16 colours have for themselves are empty'
+        assert d.other_kind(two['w'], two['h'], 0, two['kinds'], two['near']) == bytes([0] * 8 + [1] * 4 + [0] * 4), 'in 16 colours only the texels that drawings of 256 colours have for themselves are empty'
         for crc, s in sheets.items():                  # no drawing of the disc loses a dot
             for (m, _), put in s['put'].items():
-                gone = tool.other_kind(s, m); W = s['w'] * (2 if m else 4); assert not any(any(gone[r * W + x:r * W + x + w]) for x, y, w, h in put for r in range(y, y + h)), 'a drawing would be empty'
+                gone = d.other_kind(s['w'], s['h'], m, s['kinds'], s['near']); W = s['w'] * (2 if m else 4); assert not any(any(gone[r * W + x:r * W + x + w]) for x, y, w, h in put for r in range(y, y + h)), 'a drawing would be empty'
         for a in tiles:                                # the middle of its surroundings is the tile, and the tiles stand side by side on the map
             col = [a.pal[i] for i in a.px]; assert [a.around[(y + 16) * 48 + x + 16] for y in range(16) for x in range(16)] == col, 'a tile is not in the middle of its neighbours'
         middle = [a for a in tiles if any(a.around[16 * 48 + x] for x in range(16)) and any(a.around[16 * 48 + x] for x in range(32, 48))]; assert len(middle) == 1, 'the neighbours of a tile are not those of the map'
         out = os.path.join(t, 'pack'); t0 = time.time(); p = launch(disc, out, *sys.argv[1:]); lines = p.stdout.read().splitlines(); assert p.wait(60) == 0 and lines[-1].startswith(b'@1.000 '), lines[-3:]
-        made = os.path.join(out, tool.IMAGES); names = sorted(os.listdir(made)); print('whole run: %d pictures, %.1f s, last %r' % (len(names), time.time() - t0, lines[-1]))
-        assert tool.info(out)[0] == tool.VERSION and tool.untouched(out) and os.path.isfile(os.path.join(out, 'status.txt'))
+        made = os.path.join(out, tool.TOOL.images); names = sorted(os.listdir(made)); print('whole run: %d pictures, %.1f s, last %r' % (len(names), time.time() - t0, lines[-1]))
+        assert d.info(tool.TOOL, out)[0] == tool.VERSION and d.untouched(tool.TOOL, out) and os.path.isfile(os.path.join(out, 'status.txt'))
         for crc, s in sheets.items():
             if not any(m for m, _ in s['put']): continue      # 16 colours only: no index picture
             w, h, c, b = d.read_png(os.path.join(made, '%08x-index.png' % crc)); assert (w, h) == (s['w'] * 8, s['h'] * 4), 'the picture is not 4 times larger'
@@ -87,13 +87,13 @@ def main():
             col = [0x1234 | bit if y > 4 + x // 4 else 0 for y in range(16) for x in range(16)]; big = d.outline(col, 16, 16); top = [next(Y for Y in range(64) if big[Y * 64 + X]) for X in range(12, 52)]
             grown = {big[Y * 64 + X] for Y in range(64) for X in range(64) if big[Y * 64 + X] and not col[Y // 4 * 16 + X // 4]}
             assert max(abs(p - q) for p, q in zip(top, top[1:])) <= 2 and grown == {2 if bit else 1}, 'the outline of a slope keeps its steps, or its added dots have the wrong transparency'
-        flat = lambda c: tool.Art(16, 16, (1,) * 256, (0, c) + (0,) * 254, (0,) * 2304); pic = lambda v: [bytes((v, v, v, 255)) * 64] * 64      # three tiles of one colour that the model made different
+        flat = lambda c: d.Art(16, 16, (1,) * 256, (0, c) + (0,) * 254); pic = lambda v: [bytes((v, v, v, 255)) * 64] * 64      # three tiles of one colour that the model made different
         hd = {0: pic(100), 1: pic(110), 2: pic(100)}
-        with multiprocessing.Pool(2) as pool: tool.join_tiles([flat(0x3DEF), flat(0x3DEF), flat(0x7FFF)], {(0, 1, 0): 5, (1, 2, 0): 5}, hd, d.Report(False), pool, 0, 1)
+        with multiprocessing.Pool(2) as pool: tool.join_tiles({(0, 1, 0): 5, (1, 2, 0): 5}, [flat(0x3DEF), flat(0x3DEF), flat(0x7FFF)], hd, d.Report(False), pool, 0, 1)
         row = hd[0][30] + hd[1][30]; line = [row[x * 4] for x in range(128)]; assert max(abs(p - q) for p, q in zip(line, line[1:])) <= 2 and line[0] == 100 and line[127] == 110 and hd[2] == pic(100), 'a line between two tiles, or a border that the original has was moved'
         try_out = os.path.join(t, 'cancel'); p = launch(disc, try_out); p.stdout.readline(); t0 = time.time(); p.stdin.close(); p.stdout.read(); rc = p.wait(20); left = os.path.isdir(try_out) and os.listdir(try_out)
         assert rc != 0 and not left, 'cancel: rc %d, left behind %r' % (rc, left); print('cancel: rc %d after %.1f s, nothing left' % (rc, time.time() - t0))
-        theirs = os.path.join(t, 'theirs', tool.IMAGES); os.makedirs(theirs); open(os.path.join(theirs, 'mine.png'), 'w').close(); p = launch(disc, os.path.dirname(theirs)); p.stdout.read(); assert p.wait(60) != 0 and os.listdir(theirs) == ['mine.png'], "the player's own pack was touched"
+        theirs = os.path.join(t, 'theirs', tool.TOOL.images); os.makedirs(theirs); open(os.path.join(theirs, 'mine.png'), 'w').close(); p = launch(disc, os.path.dirname(theirs)); p.stdout.read(); assert p.wait(60) != 0 and os.listdir(theirs) == ['mine.png'], "the player's own pack was touched"
         extra = os.path.join(made, '12345678-index.png'); open(extra, 'w').close(); os.utime(extra, (time.time() + 60,) * 2); p = launch(disc, out); p.stdout.read(); assert p.wait(60) == 0 and any(f.startswith('your-pictures-') for f in os.listdir(out)), "the player's pictures were not kept aside"
         if '--ai' in sys.argv: assert b'pass 2 (AI)' in lines[-1] or b'Pass 2 left out' in lines[-1], lines[-1]
     print('rayman_hdpack self test: OK')

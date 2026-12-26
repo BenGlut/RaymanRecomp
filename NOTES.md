@@ -83,6 +83,7 @@ PS1_Music_Complete_data 0x801FAB80, PS1_CurTrack 0x801FC6E0, ray 0x801F8E50, xma
   languages the game read 6609 different rectangles in 452 pictures, none touches an emptied dot. The framework says 1010 of 1010 pictures loaded before the start, 491.6 MiB of its 512. Memory with 512 MiB on the graphics card: 1.7 to 2.2 GB.
 - The macOS kit of GitHub run 52009107684, set up from the disc on a MacBook Pro M1 (210 s), HD turned on by a click: 1010 pictures in 480 s with the AI's download, 300 MB. Then 1-1 to
   1-12 one after the other, about 160 frames counted in each: every draw had its HD picture. The python.org Python of that Mac has no certificates, so the bundled compiler was not staged.
+- `dualpass.py` is the tool that all our games share: corrected in one place, never here. `rayman_hdpack.py` only reads the disc and says what it found. `selftest_dualpass.py` comes with it.
 - Rain and snow are in no file: the program writes nine drawings of 8 x 8 dots on its stack (`0x801446DC`) and sends them to (320,0). `rayman_gfx.drops` runs those instructions
   from the player's disc; the result is the same as the video memory read in five places of the game.
 - Every colour of the game has bit 15 set. The smoothed outline adds dots over texels that are empty on the disc; their transparency is 127, by which the

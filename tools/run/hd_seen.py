@@ -8,7 +8,7 @@ import rayman_gfx as g, rayman_hdpack as tool, dualpass as d
 disc, pack, only = sys.argv[1], sys.argv[2], {(a[:3], int(a[3:])) for a in sys.argv[3:]}
 arts, sheets, _ = tool.collect(g.Disc(disc), only or None); by_size = collections.defaultdict(list); rgb = lambda c: tuple((((c >> 5 * i) & 31) * 255 + 15) // 31 for i in range(3))
 for crc, s in sheets.items(): by_size[s['w'], s['h']].append((crc, s))
-name = re.compile(r'texupload-(ST)?P([48])-[0-9A-F]{16}-([0-9A-F]{16})-(\d+)x(\d+)-(\d+)-(\d+)-(\d+)x(\d+)-'); has = {f[:17] for f in os.listdir(os.path.join(pack, tool.IMAGES))}
+name = re.compile(r'texupload-(ST)?P([48])-[0-9A-F]{16}-([0-9A-F]{16})-(\d+)x(\d+)-(\d+)-(\d+)-(\d+)x(\d+)-'); has = {f[:17] for f in os.listdir(os.path.join(pack, tool.TOOL.images))}
 have, none, rough = [], {}, []
 def same(s, mode, pal, x0, y0, w, h, c, px):
     """the crop of the sheet, in these colours, is the picture that the game drew"""
@@ -27,7 +27,7 @@ for f in sorted(glob.glob(os.path.join(pack, 'dumps', '*.png'))):
     for crc, s in by_size[sw, sh]:
         for (k, pal), put in s['put'].items():
             if bool(k) != mode or not same(s, k, pal, x0, y0, w, h, c, px): continue
-            hit = crc, pal; exact = '%08x-%08x' % (crc, tool.crc_words(pal)); known = exact in has or (mode and '%08x-index' % crc in {n[:14] for n in has})
+            hit = crc, pal; exact = '%08x-%08x' % (crc, d.crc_words(pal)); known = exact in has or (mode and '%08x-index' % crc in {n[:14] for n in has})
             todo = {(x, y) for y in range(h) for x in range(w) if c < 4 or px[(y * w + x) * c + 3]}; n = len(todo)
             in_mode = lambda v, k: v * (2 if mode else 4) // (2 if k else 4)
             for X, Y, A, B in {(in_mode(x, k), y, in_mode(a, k), b) for (k, _), q in s['put'].items() for x, y, a, b in q}: todo -= {(x, y) for y in range(max(Y - y0, 0), min(Y + B - y0, h)) for x in range(max(X - x0, 0), min(X + A - x0, w))}
