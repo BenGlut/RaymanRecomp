@@ -52,4 +52,5 @@ Nothing published. The disc and anything taken from it stay on the owner's two M
   Level 1-2: track 8 to 59.1 s of 59.4, then from its start. The game's own fades step the CD volume from 9030 to 0 at the sign, and from 0 to 3612 into track 8.
 - The sign at the end of a level fades the music out and plays a sound effect; it does not play track 29.
 - `PS1_Music_track` is in BCD: 48 read as a plain number is track 30.
-- Not measured yet: speed, sound gaps, and the interpreter's share, in a window at normal speed.
+- In a hidden window at normal speed: 49.75 pictures a second, the interpreter runs nothing. The silent test device (SDL's dummy driver) loses about 5 % of the sound by itself;
+  the real device loses none (`tools/run/sound_clock.py`).

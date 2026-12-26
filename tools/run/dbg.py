@@ -4,7 +4,7 @@ def call(cmd, tcp_port=4374, **kw):  # 'port' is a server field (pad port), not 
     import time
     for attempt in range(20):  # the server is pumped by the game loop: retry a refused connect
         try:
-            s = socket.create_connection(('127.0.0.1', tcp_port), timeout=30); break
+            s = socket.create_connection(('127.0.0.1', tcp_port), timeout=30 + kw.get('frames', 0) / 20); break
         except ConnectionRefusedError:
             if attempt == 19: raise
             time.sleep(0.25)
