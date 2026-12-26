@@ -1,0 +1,27 @@
+#!/bin/bash
+# player.sh <kit.zip> <new folder> <setup|settings|play>: what a new player does with the kit, hidden and silent. Heavy: start it with tools/heavy_lock.sh rayman-player.
+#  setup: unzip, open the program, first picture of the setup window. SETUP_CLICK="x,y" then clicks Generate & rebuild, and the game's window must open by itself.
+#  settings: open the built program again and change one setting there (SETTING_CLICK="x,y"): the saves then move to build-release/saves.
+#  play: press PLAY in that window, then the plans: first menu to the end of level 1-1; close, start again, load the saved game.
+source "$(dirname "$0")/env.sh"; Z="$1"; K="$2"; L="$W/logs/player"; mkdir -p "$L"; CUE="$W/$(ls ISO/*.cue | head -1)"; B="$K/build-release"
+export SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy PSX_VSYNC=0
+R=""; trap '[ -n "$R" ] && kill $R 2>/dev/null' EXIT
+port() { lsof -nP -iTCP:4374 -sTCP:LISTEN >/dev/null 2>&1; }
+play() { # <name> <plan>: PLAY in the window, the plan, then stop the game
+  port && { echo "port 4374 is in use"; exit 1; }
+  ( cd "$B" && PSX_DEBUG_SERVER=1 PSX_X_DEBUG_PAUSE=1 PSX_X_INPUT_INJECT_FULL=1 LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:60;shot:$L/$1.png;play" exec ./Rayman --hidden-window --debug-port 4374 --disc "$CUE" ) > "$L/$1.log" 2>&1 & R=$!
+  for _ in $(seq 120); do port && break; kill -0 $R 2>/dev/null || break; sleep 0.5; done
+  "$PY" tools/run/pilot.py "$2"; local c=$?; kill $R 2>/dev/null; wait $R 2>/dev/null; R=""; echo "$1: exit $c"; [ $c = 0 ] || { tail -5 "$L/$1.log" | cut -c1-300; exit 1; }
+}
+case "$3" in
+setup) [ -e "$K" ] && { echo "$K exists"; exit 2; }; mkdir -p "$K" && unzip -q "$Z" -d "$K" || exit 1; cd "$K" || exit 1; echo "VERSION $(cat VERSION)"; T=$(date +%s)
+  S="wait:120;shot:$L/setup1.png"; [ -n "$SETUP_CLICK" ] && S="$S;click:$SETUP_CLICK;wait:600;shot:$L/setup2.png;wait:54000" || S="$S;quit"
+  env -i SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy HOME="$HOME" USER="$USER" TERM=xterm TMPDIR="$TMPDIR" LNG_TEST_HIDDEN=1 LNG_SCRIPT="$S" CUE="$CUE" zsh -lc 'exec ./Rayman --disc "$CUE"' > "$L/setup.log" 2>&1 & R=$!
+  [ -z "$SETUP_CLICK" ] && { wait $R; R=""; tail -3 "$L/setup.log" | cut -c1-200; exit 0; }
+  for _ in $(seq 240); do sleep 5; grep -q "game config .*build-release" "$L/setup.log" && break; kill -0 $R 2>/dev/null || break; done; sleep 10
+  grep -q "game config .*build-release" "$L/setup.log" && echo "built, and the game's window opened by itself: $(( $(date +%s) - T )) s" || { echo "FAILED: the game's window did not open"; tail -8 "$L/setup.log" | cut -c1-300; exit 1; }
+  ls -la build-release/Rayman; du -sh .;;
+settings) ( cd "$B" && LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:60;view:settings;wait:60;shot:$L/set1.png;${SETTING_CLICK:+click:$SETTING_CLICK;wait:60;shot:$L/set2.png;}quit" ./Rayman --disc "$CUE" > "$L/settings.log" 2>&1 ); ls -la "$K/settings.toml" "$B/settings.toml" 2>&1;;
+play) play first "@start @new_game @level1"; find "$K" -name "card1.mcd" -exec ls -la {} \;; play again "@start @load_game"; find "$K" -name "card1.mcd" -exec ls -la {} \;;;
+*) sed -n 2,5p "$0"; exit 2;;
+esac
