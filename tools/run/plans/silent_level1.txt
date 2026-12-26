@@ -1,0 +1,5 @@
+# A silent level 1-1 in state 5, for sound_clock.py: the game's own options put music and sound at zero. After @start, with a game in the second place of the card
+X4 until:menu=3:600: 400 D4 60 X4 until:menu=4:1200: 100
+U4 20 U4 20 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10
+U4 20 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 L4 10 !silent_options
+D4 20 D4 20 D4 20 X4 700 300 until:ingame=1:3000:X is:world=1 is:level=1 200 !silent_level save5 quiet:600

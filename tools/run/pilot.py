@@ -5,7 +5,7 @@ save1 load1 = save state, slot 1; until:menu=1:3000:X = press X every 40 frames 
 R+X?fx>450 = hold both, frame by frame, until the feet are past 450 (any value printed by log, > < = !; etat 2 = in the air);
 @start = the plan in tools/run/plans/start.txt (# starts a remark); is:level=2 = stop with an error if it is not so;
 log = print the values; objects = list the level's objects; map = the level's blocks as text;
-music:300 = 300 frames, with each piece of music: track, from and to in seconds, seconds heard; fade:200 = the CD volume every 5 frames; wav:name = the last sound (needs build.sh measure). Buttons: X O Q(square) T U D L R S(start) E(select) L1 L2 R1 R2."""
+music:300 = 300 frames, with each piece of music: track, from and to in seconds, seconds heard; fade:200 = the CD volume every 5 frames; quiet:200 = is there any sound? wav:name = the last sound (needs build.sh measure). Buttons: X O Q(square) T U D L R S(start) E(select) L1 L2 R1 R2."""
 import glob, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dbg import call
@@ -99,6 +99,8 @@ def run(plan):
         elif w == 'log': log(True)
         elif w.startswith('music:'): music(int(w[6:]))
         elif w.startswith('fade:'): fade(int(w[5:]))
+        elif w.startswith('quiet:'):
+            t = lambda: call('audio_stats')['taps'][2]; a = t(); step(int(w[6:])); b = t(); print(f"  sound samples that are not zero: {b['nonzero'] - a['nonzero']} of {b['frames'] - a['frames']}", flush=True)
         elif w == 'map': level_map()
         elif w == 'objects': print('number type x y bx state sub:', *objects(), sep='\n  ', flush=True)      # type 42 = the sign at the end of a level
         elif w.startswith(('save', 'load')): print(w, slot(w[:4], int(w[4:])), flush=True)

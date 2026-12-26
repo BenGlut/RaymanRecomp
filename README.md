@@ -10,7 +10,8 @@ or sound from the disc is in this repository or in the kit: the game is built on
 
 ## What was tested
 
-[ROADMAP.md](ROADMAP.md) says what was played, on which system, and what was not.
+On macOS, a script played the game from the first menu to the end of the first level, and a new game was saved, then loaded after a restart.
+Later levels, the ending, a real controller, Windows and Linux were not tested. [ROADMAP.md](ROADMAP.md) has the details.
 
 ## Play
 
@@ -32,7 +33,7 @@ python3 psxrecomp/psxrecomp_cli.py rebuild --config game.toml --project-root . -
 
 ## Another port of the same game
 
-[rayman-recomp](https://github.com/alexbeavs-ps1-ports/rayman-recomp) by Alex Beav was there first, and is made with psxrecomp too. Nothing was
+[rayman-recomp](https://github.com/alexbeavs-ps1-ports/rayman-recomp) by Alexbeav was there first, and is made with psxrecomp too. Nothing was
 copied from it. The difference today: this one starts with the OpenBIOS of the kit, that one asks for a BIOS file of the console (SCPH-5552).
 
 ## Thanks
