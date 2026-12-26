@@ -20,7 +20,10 @@ while value('ingame') != 1:
     press('X' if value('menu') else 'S', rest=1.2)
 print(f'level reached {time.time() - T0:.0f} s after the language', flush=True)
 MOVES = [('R', 1.2, 6), ('R+X', .5, 6), ('L', .6, 2), ('L+X', .4, 2), ('X', .3, 2), ('Q', .3, 2), ('D', .5, 1), ('U', .5, 1)]
-t0 = last = time.time(); f0 = f1 = call('frame')['frame']; s0 = s1 = sound(); interp = lambda: {k: v for k, v in call('dirty_ram_stats').items() if isinstance(v, int) and k != 'id'}; print('interpreter at the start:', interp()); bad = []; n = 0; slow = 99; seen = {}
+def memory(name):                       # what macOS counts, by region; it stops the game for a moment, so never inside the measure
+    t = subprocess.run(['vmmap', '-summary', pid], capture_output=True, text=True).stdout; open(f'logs/memory-{name}.txt', 'w').write(t)
+    print(f'memory, {name}:', *[' '.join(l.split()) for l in t.splitlines() if l.startswith(('Physical footprint', '__DATA ', 'MALLOC_', 'IOKit', 'IOAccelerator', 'TOTAL '))], sep='\n   ', flush=True)
+memory('start'); t0 = last = time.time(); f0 = f1 = call('frame')['frame']; s0 = s1 = sound(); interp = lambda: {k: v for k, v in call('dirty_ram_stats').items() if isinstance(v, int) and k != 'id'}; print('interpreter at the start:', interp()); bad = []; n = 0; slow = 99; seen = {}
 while time.time() - t0 < float(sys.argv[1]) * 60:
     if value('ingame') == 1:
         keys, sec, _ = random.choices(MOVES, [m[2] for m in MOVES])[0]; press(keys, sec * random.uniform(.6, 1.6), .1)
@@ -38,4 +41,5 @@ while time.time() - t0 < float(sys.argv[1]) * 60:
     last, f1, s1 = now, f, s
 d = time.time() - t0; print(f'{d / 60:.1f} minutes, {(call("frame")["frame"] - f0) / d:.2f} pictures a second, slowest half minute {slow:.2f}, places {seen}')
 print('interpreter at the end:', interp()); print('calls of translated code:', call('dispatch_stats'))
+memory('end')
 sys.exit('FAILED: ' + '; '.join(bad[:10]) if bad else 0)
