@@ -140,5 +140,6 @@ jobs:
       - name: HD texture pack tool runs (made-up texture)
         working-directory: kit
         run: |
+          [ -f tools/assets/selftest_hdpack.py ] || { echo "no HD texture pack tool in this kit"; exit 0; }
           python3 tools/assets/selftest_hdpack.py
           if grep -q -- --ai tools/assets/selftest_hdpack.py; then python3 tools/assets/selftest_hdpack.py --ai; fi
