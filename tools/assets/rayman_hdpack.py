@@ -15,7 +15,7 @@ import sys, os, re, argparse, collections, multiprocessing, shutil, struct, temp
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rayman_gfx as g
 from dualpass import *
-VERSION = 1      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 2      # raise it when the pictures change: the launcher then makes the pack again
 IMAGES = 'rayman-texture-replacements'
 PAGE = 1024      # the AI works on pages of this size, filled with sprites
 # a drawing: w, h, its indices, its palette, and for a tile the 48 x 48 colours of the tile and its 8 neighbours, and what is drawn around it on
@@ -43,14 +43,18 @@ def surroundings(maps, empty=lambda t: not t):
     return {t: (v['square'], squares[t]) for t, v in at.items()}
 
 def collect(disc, only=None):
-    """-> (arts, sheets, joins): joins = {(art, art to its right or below it, 0 right / 1 below): how often the maps show it}, sheets = {crc: dict(w, h, data, put={(mode, palette): {(x, y, w, h): number of the art}})}, x and w in texels"""
-    game = g.Game(disc); arts = {}; sheets = {}; joins = collections.Counter()
+    """-> (arts, sheets, joins): joins = {(art, art to its right or below it, 0 right / 1 below): how often the maps show it}, sheets = {crc: dict(w, h, data, put={(mode, palette): {(x, y, w, h): number of the art}},
+    kinds=[places of the drawings of 16 colours, of 256], near=[the same, with those that another sheet covers], drop=a drop or a flake, alone on its
+    sheet)}, x and w in texels"""
+    game = g.Game(disc); arts = {}; sheets = {}; joins = collections.Counter(); kinds = collections.defaultdict(lambda: (set(), set())); near_by = collections.defaultdict(lambda: (set(), set()))
     def put(v, live, s, pals, around=None, rims=None):          # -> its number, or None: in no sheet of this moment, or nothing to see
         k = 2 if s.mode else 4; hit = None
         for crc, u in live:
+            x0, x1 = max(s.x, u.x * k), min(s.x + s.w, (u.x + u.w) * k); y0, y1 = max(s.y, u.y), min(s.y + s.h, u.y + u.h)
+            if x0 < x1 and y0 < y1: near_by[crc][s.mode].add((x0 - u.x * k, y0 - u.y, x1 - x0, y1 - y0))
             if u.x * k <= s.x and s.x + s.w <= (u.x + u.w) * k and u.y <= s.y and s.y + s.h <= u.y + u.h: hit = crc, u
         if not hit: return None
-        a = None
+        a = None; kinds[hit[0]][s.mode].add((s.x - hit[1].x * k, s.y - hit[1].y, s.w, s.h))
         px = tuple(v.texels(s.x, s.y, s.w, s.h, s.mode)); crc, u = hit
         for pal in pals:
             if not any(pal[i] for i in px): continue
@@ -61,6 +65,7 @@ def collect(disc, only=None):
     for v, sprites in game.screens():
         live = alive(v)
         for s in sprites: put(v, live, s, game.inks if s in game.text else [v.palette(768 + 16 * s.ink, s.clut, 256 if s.mode else 16)])
+    for u in game.drops: sheets[zlib.crc32(u.data)] = dict(w=u.w, h=u.h, data=u.data, put={}, drop=Art(8, 8, tuple(u.data), tuple(game.base.palette(768, 490, 256))))
     for world in g.WORLDS:
         levels = [n for n in range(1, 30) if 'RAY/%s/%s%02d.XXX' % (world, world, n) in disc.files and (not only or (world, n) in only)]
         if not levels: continue
@@ -88,6 +93,7 @@ def collect(disc, only=None):
                 if a is None: continue
                 if (i + 1) % W and now[i + 1] is not None: joins[a, now[i + 1], 0] += 1
                 if i + W < W * H and now[i + W] is not None: joins[a, now[i + W], 1] += 1
+    for crc, s in sheets.items(): s['kinds'] = kinds[crc]; s['near'] = near_by[crc]
     return list(arts), sheets, joins
 
 def edge(a):
@@ -257,25 +263,45 @@ def read_page(job):
         out.append((n, None if damaged([big[k::3] for k in range(3)], w * 2, (w, h, sc, small)) else after((a, big))))
     return out
 
+def other_kind(sheet, mode):
+    """1 for each texel of a sheet that only drawings of the other kind (16 or 256 colours) use, by the game's own tables of all the levels. Read in
+    this kind it is noise. A texel that both kinds use, or that no table names, stays 0"""
+    W = sheet['w'] * (2 if mode else 4); m = bytearray(W * sheet['h'])
+    def fill(places, v):
+        for x, y, w, h in places:
+            for r in range(y, y + h): m[r * W + x:r * W + x + w] = v * w
+    fill([((x + 1) // 2, y, (x + w) // 2 - (x + 1) // 2, h) if mode else (x * 2, y, w * 2, h) for x, y, w, h in sheet['kinds'][1 - mode]], b'\1')
+    fill(sheet['near'][mode], b'\0'); return bytes(m)
+
+NOTHING = b'\0' * 16
 def write_sheet(job):
-    """one picture of a sheet: base = the sheet with square texels, then the drawings, the largest last"""
-    path, w, h, data, mode, pal, put = job; tw = w * (2 if mode else 4); W = tw * 4
+    """one picture of a sheet: base = the sheet with square texels, then the drawings, the largest last. The places in away stay empty: they are
+    half of a picture, and the game keeps the pictures in memory, compressed"""
+    path, w, h, data, mode, pal, put, away = job; tw = w * (2 if mode else 4); W = tw * 4
     px = data if mode else bytes(v for b in data for v in (b & 15, b >> 4)); size = 1 if pal is None else 4; tab = None if pal is None else [c16(c) for c in pal]; rows = []
     for y in range(h):
-        r = px[y * tw:(y + 1) * tw]; r = b''.join([(bytes((v,)) if tab is None else tab[v]) * 4 for v in r]); rows += [bytearray(r) for _ in range(4)]
+        r = px[y * tw:(y + 1) * tw]
+        r = b''.join([bytes((v,)) * 4 for v in r] if tab is None else [NOTHING if o else tab[v] * 4 for v, o in zip(r, away[y * tw:(y + 1) * tw])]); rows += [bytearray(r) for _ in range(4)]
     for (x, y, aw, ah), art in sorted(put, key=lambda p: p[0][2] * p[0][3]):
         for r, row in enumerate(art): rows[y * 4 + r][x * 4 * size:(x + aw) * 4 * size] = row
     b = b''.join(rows)
     if pal is None: v = bytearray(b'\0\0\0\xff' * len(b)); v[::4] = b; b = bytes(v)
     png(path, W, h * 4, b); return 1
 
+# The AI's colours are rounded to multiples of 3: one level of 255 away at most, and less memory in the game, which keeps the pictures compressed.
+# 127 is a value of the transparency.
+ROUND = bytes(v if v == 127 else (v + 1) // 3 * 3 for v in range(256))
+
 def pack_1(arts, sheets, out, say, pool, p0, p1):
     rows = say.pool(pool.imap(plain, arts), len(arts), p0, p0 + (p1 - p0) * .8, 'Pass 1: clean-up')
     # the index picture serves the draws of 256 colours; those of 16 colours need one picture for each palette
-    jobs = [(os.path.join(out, '%08x-index.png' % crc), s['w'], s['h'], s['data'], 1, None, [(k, rows[n]) for (m, _), put in s['put'].items() if m for k, n in put.items()]) for crc, s in sheets.items()]
+    jobs = [(os.path.join(out, '%08x-index.png' % crc), s['w'], s['h'], s['data'], 1, None, [(k, rows[n]) for (m, _), put in s['put'].items() if m for k, n in put.items()], None) for crc, s in sheets.items() if 'drop' not in s]
+    # a drop has two to 25 dots, too few for the AI: pass 1 rounds it, and the index picture follows the colours of every level
+    jobs += [(os.path.join(out, '%08x-index.png' % crc), s['w'], s['h'], s['data'], 1, None, [((0, 0, 8, 8), plain(s['drop']))], None) for crc, s in sheets.items() if 'drop' in s]
+    gone = {(crc, m): other_kind(s, m) for crc, s in sheets.items() for m in {m for m, _ in s['put']}}
     for crc, s in sheets.items():
         for (m, pal), put in s['put'].items():
-            if not m: tab = [c16(c) for c in pal]; jobs.append((os.path.join(out, '%08x-%08x.png' % (crc, crc_words(pal))), s['w'], s['h'], s['data'], 0, pal, [(k, [b''.join([tab[v] for v in r]) for r in rows[n]]) for k, n in put.items()]))
+            if not m: tab = [c16(c) for c in pal]; jobs.append((os.path.join(out, '%08x-%08x.png' % (crc, crc_words(pal))), s['w'], s['h'], s['data'], 0, pal, [(k, [b''.join([tab[v] for v in r]) for r in rows[n]]) for k, n in put.items()], gone[crc, 0]))
     say.pool(pool.imap_unordered(write_sheet, jobs), len(jobs), p0 + (p1 - p0) * .8, p1, 'Pass 1: sheets'); return rows
 
 def pack_2(exe, arts, sheets, joins, rows, out, say, tmp, pool, p0, p1, p2, gpu=None):
@@ -302,9 +328,10 @@ def pack_2(exe, arts, sheets, joins, rows, out, say, tmp, pool, p0, p1, p2, gpu=
     else: return 0, 0, '. '.join('%s: %s' % w for w in what) + '. Pass 2 needs a graphics card with Vulkan or Metal', None
     join_tiles(arts, joins, hd, say, pool, p2 + (.95 - p2) * .6, p2 + (.95 - p2) * .7)
     def art(k, pal):
-        if hd[k]: return hd[k]
+        if hd[k]: return [r.translate(ROUND) for r in hd[k]]
         tab = [c16(c) for c in pal]; return [b''.join([tab[v] for v in r]) for r in rows[k]]
-    jobs = ((os.path.join(out, '%08x-%08x.png' % (crc, crc_words(pal))), s['w'], s['h'], s['data'], m, pal, [(k, art(q, pal)) for k, q in put.items()]) for crc, s in sheets.items() for (m, pal), put in s['put'].items())
+    gone = {(crc, m): other_kind(s, m) for crc, s in sheets.items() for m in {m for m, _ in s['put']}}
+    jobs = ((os.path.join(out, '%08x-%08x.png' % (crc, crc_words(pal))), s['w'], s['h'], s['data'], m, pal, [(k, art(q, pal)) for k, q in put.items()], gone[crc, m]) for crc, s in sheets.items() for (m, pal), put in s['put'].items())
     total = sum(len(s['put']) for s in sheets.values()); say.pool(pool.imap_unordered(write_sheet, jobs), total, p2 + (.95 - p2) * .7, .98, 'Pass 2: sheets'); say.card = title
     return total, bad, None, '%s was used, because %s failed: %s' % (title, what[0][0], what[0][1]) if what else None
 

@@ -99,6 +99,33 @@ def backdrop(b):
             out.add(Sprite((tp & 15) * 128 + u, (tp >> 4 & 1) * 256 + v, w, h, 1, clut >> 6))
     return out
 
+DROPS, LOAD_IMAGE = 0x801446DC, 0x801BC5F8            # in the European program: the routine that draws the drops and flakes, and Sony's copy to the video memory
+def drops(b, start=DROPS):
+    """the rain and the snow are in no file: the program writes nine drawings of 8 x 8 dots, dot by dot, on its stack and sends each of them above
+    the first sheet. This runs the few kinds of instructions of that routine -> [Upload], or [] when the program is another one"""
+    at = start - struct.unpack_from('<I', b, 0x18)[0] + 0x800; reg = [0] * 32; mem = {}; out = []; pc = 4; then = None
+    if not 0x800 <= at <= len(b) - 4 or struct.unpack_from('<I', b, at)[0] >> 16 != 0x27BD: return []      # it starts with addiu sp, sp, -n
+    for _ in range(4000):
+        if not 0 <= at + pc <= len(b) - 4: return []
+        v = struct.unpack_from('<I', b, at + pc)[0]; op, s, t, d, n = v >> 26, v >> 21 & 31, v >> 16 & 31, v >> 11 & 31, v & 0xFFFF
+        near = (n ^ 0x8000) - 0x8000; a = (reg[s] + near) & 0xFFFFFFFF; now, then = then, None; here = pc; pc += 4
+        if v == 0x03E00008: return out                                              # jr ra
+        if op == 9 and t != 29: reg[t] = a                                          # addiu
+        elif op == 13: reg[t] = reg[s] | n                                          # ori
+        elif op == 0 and v & 63 == 33: reg[d] = (reg[s] + reg[t]) & 0xFFFFFFFF       # addu
+        elif op == 37: reg[t] = mem.get(a, 0) | mem.get(a + 1, 0) << 8              # lhu
+        elif op in (40, 41):                                                        # sb, sh
+            for k in range(op - 39): mem[a + k] = reg[t] >> 8 * k & 255
+        elif op == 1 and t == 1 and reg[s] < 1 << 31: then = here + 4 + 4 * near    # bgez: the loops that empty the stack
+        elif op == 3: then = 'send' if v & 0x3FFFFFF == LOAD_IMAGE >> 2 & 0x3FFFFFF else None      # jal
+        reg[0] = 0
+        if now == 'send':                                                           # the instruction after a call or a branch runs before it
+            x, y, w, h = [mem.get(reg[4] + k, 0) | mem.get(reg[4] + k + 1, 0) << 8 for k in (0, 2, 4, 6)]
+            if (w, h) != (4, 8): return []
+            out.append(Upload(x, y, w, h, bytes(mem.get(reg[5] + k, 0) for k in range(w * h * 2))))
+        elif now is not None: pc = now
+    return []
+
 class Game:
     """the video memory of any level, as the game fills it"""
     def __init__(self, disc):
@@ -109,9 +136,9 @@ class Game:
         self.fnd = self.backdrops(); self.inks = [self.base.palette(768 + 16 * i, 492, 16) for i in range(16)]      # display_text: colour i of a text = 16 colours of row 492
     def backdrops(self):
         """-> {(world, level): name of its backdrop's file}, from two tables of the program"""
-        name = [n for n in self.d.files if n.startswith('SLES')]
+        name = [n for n in self.d.files if n.startswith('SLES')]; self.drops = []
         if not name: return {}
-        b = self.d.read(name[0]); at = lambda a: a - struct.unpack_from('<I', b, 0x18)[0] + 0x800; out = {}
+        b = self.d.read(name[0]); self.drops = drops(b); at = lambda a: a - struct.unpack_from('<I', b, 0x18)[0] + 0x800; out = {}
         for i, w in enumerate(WORLDS):
             for n in range(30):
                 a = struct.unpack_from('<I', b, at(FND_FILES) + 36 * b[at(FND_OF_LEVEL) + 30 * i + n])[0]; out[w, n + 1] = b[at(a):].split(b';')[0].decode('latin1').replace('\\', '/').strip('/')

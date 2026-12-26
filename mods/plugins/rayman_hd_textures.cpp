@@ -27,7 +27,7 @@ using namespace PSXRecompV4;
 namespace {
 
 constexpr const char* kTool = "rayman_hdpack.py";
-constexpr int kToolVersion = 1; /* VERSION in rayman_hdpack.py */
+constexpr int kToolVersion = 2; /* VERSION in rayman_hdpack.py */
 
 struct Pack {
     bool present = false, ours = false, ai_failed = false;
@@ -210,9 +210,24 @@ bool cached(const ModPrepareContext& context, std::map<std::string, fs::path>&, 
     return false;
 }
 
+/* The framework keeps up to 2048 MiB of pictures on the graphics card, a third more with their smaller copies: after some
+ * twenty levels the game took 4.5 GB. A picture that is needed again is still in memory, compressed, so a lower limit costs
+ * a new copy to the card, not a read from the disk. A value that the player set is kept. */
+void limit_card_memory() {
+    constexpr const char* kName = "PSX_HD_GL_CACHE_MIB";
+    constexpr const char* kMiB = "512";
+    if (std::getenv(kName)) return;
+#ifdef _WIN32
+    _putenv_s(kName, kMiB);
+#else
+    setenv(kName, kMiB, 0);
+#endif
+}
+
 void activate() {
-    if (!pack_dir.empty() && read_pack(pack_dir).present)
-        psx_mod_set_hd_texture_fallback(psx_path::utf8(pack_dir).c_str());
+    if (pack_dir.empty() || !read_pack(pack_dir).present) return;
+    limit_card_memory();
+    psx_mod_set_hd_texture_fallback(psx_path::utf8(pack_dir).c_str());
 }
 
 const bool registered = mod_register_media_preparer("rayman.hd-textures", prepare, cached) &&

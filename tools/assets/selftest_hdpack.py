@@ -57,6 +57,20 @@ def main():
         pals = {a.pal for a in arts}; want = lambda k: struct.unpack('<256H', palette(k)); assert want(21) in pals, 'a drawing in front of the backdrop has the colours of row 502'
         assert want(3)[80:96] in pals, 'a small effect has the 16 colours that its number says'
         first = arts[next(iter(letters.values()))[0, 0, 16, 16]].px; assert first == tuple(b >> 4 * i & 15 for y in range(16) for b in LETTERS[y * 256:y * 256 + 8] for i in (0, 1)), 'the big letters are not read from the first row of their sheet'
+        # a made-up program that writes two drawings of 8 x 8 dots on its stack: 7 at dot 9; then, one place further, 9 at dot 0 after a loop that empties the rest
+        op = lambda o, s, t, n: o << 26 | s << 21 | t << 16 | n & 0xFFFF; call = 3 << 26 | g.LOAD_IMAGE >> 2 & 0x3FFFFFF; sp, a0, a1, v0 = 29, 4, 5, 2; code = [op(9, sp, sp, -96)]
+        for o, at, v in ((41, 80, 320), (41, 82, 0), (41, 84, 4), (41, 86, 8), (40, 25, 7)): code += [op(13, 0, v0, v), op(o, sp, v0, at)]
+        code += [op(9, sp, a0, 80), call, op(9, sp, a1, 16), op(13, 0, 3, 63), op(9, sp, v0, 79), op(40, v0, 0, 0), op(9, 3, 3, -1), op(1, 3, 1, -3), op(9, v0, v0, -1), op(13, 0, v0, 9), op(40, sp, v0, 16), op(37, sp, v0, 80), op(9, v0, v0, 4), call, op(41, sp, v0, 80), 0x03E00008, 0]
+        prog = bytearray(0x800) + struct.pack('<%dI' % len(code), *code); struct.pack_into('<I', prog, 0x18, g.DROPS); one = bytes(9) + b'\7' + bytes(54)
+        assert [tuple(u) for u in g.drops(bytes(prog))] == [(320, 0, 4, 8, one), (324, 0, 4, 8, b'\t' + bytes(63))], 'the drops that the program draws are not read'
+        assert g.drops(bytes(prog[:-8])) == [] and g.drops(bytes(0x900)) == [], 'another program has no drops'
+        # 4 words x 1: a drawing of 16 colours on texels 0 to 7 (bytes 0 to 3), one of 256 on bytes 3 to 5, nothing on bytes 6 and 7
+        two = dict(w=4, h=1, kinds=({(0, 0, 8, 1)}, {(3, 0, 3, 1)}), near=({(0, 0, 8, 1)}, {(3, 0, 3, 1)}))
+        assert tool.other_kind(two, 1) == bytes([1, 1, 1, 0, 0, 0, 0, 0]), 'in 256 colours only the bytes that drawings of 16 colours have for themselves are empty'
+        assert tool.other_kind(two, 0) == bytes([0] * 8 + [1] * 4 + [0] * 4), 'in 16 colours only the texels that drawings of 256 colours have for themselves are empty'
+        for crc, s in sheets.items():                  # no drawing of the disc loses a dot
+            for (m, _), put in s['put'].items():
+                gone = tool.other_kind(s, m); W = s['w'] * (2 if m else 4); assert not any(any(gone[r * W + x:r * W + x + w]) for x, y, w, h in put for r in range(y, y + h)), 'a drawing would be empty'
         for a in tiles:                                # the middle of its surroundings is the tile, and the tiles stand side by side on the map
             col = [a.pal[i] for i in a.px]; assert [a.around[(y + 16) * 48 + x + 16] for y in range(16) for x in range(16)] == col, 'a tile is not in the middle of its neighbours'
         middle = [a for a in tiles if any(a.around[16 * 48 + x] for x in range(16)) and any(a.around[16 * 48 + x] for x in range(32, 48))]; assert len(middle) == 1, 'the neighbours of a tile are not those of the map'
