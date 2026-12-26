@@ -65,8 +65,9 @@ def pad(keys):
     for k in filter(None, keys.split('+')): b &= ~(1 << BIT[k])
     return b
 def step(n, keys=''):
-    r = call('step', frames=n, buttons=f'0x{pad(keys):04X}', wait=True)
-    if not r.get('ok'): sys.exit(f'FAILED: step: {r}')
+    while n > 0:                         # 5 seconds of play at most in one call: at normal speed the server gives up on a longer one
+        k = min(n, 250); r = call('step', frames=k, buttons=f'0x{pad(keys):04X}', wait=True); n -= k
+        if not r.get('ok'): sys.exit(f'FAILED: step: {r}')
     return r
 def shot(name):
     if call('screenshot_file', path=f'{W}/logs/shots/{name}.png').get('ok') or call('present_shot', path=f'{W}/logs/shots/{name}.png').get('ok'): return
