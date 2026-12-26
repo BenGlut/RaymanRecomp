@@ -126,7 +126,13 @@ text = "In the language menu, only Cross chooses; Start does nothing."
 text = "So far the game has only been played by a script on macOS, not by a person."
 
 [[known_issues]]
-text = "HD pictures need about 2.2 GB of memory (0.8 GB without them); 261 of the 1001 pictures load late, so the original may show for a moment."
+text = "With HD on, memory grows as you visit levels: about 2.2 GB in the first levels, up to 4.5 GB in a long session (0.8 GB with HD off, measured in the first level)."
+
+[[known_issues]]
+text = "261 of the 1001 HD pictures load late, so the original may show for a moment."
+
+[[known_issues]]
+text = "In 15 of the 76 levels a script went through, many pictures stayed original with HD on. We are looking for the reason."
 
 [[known_issues]]
 text = "With HD on, heavy work beside the game (a large build, for example) can cause short sound gaps."

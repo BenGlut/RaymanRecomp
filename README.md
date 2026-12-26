@@ -178,7 +178,8 @@ longer want it.
 
 Good to know:
 
-- The game then uses about **2.2 GB of memory**, against 0.8 GB without HD.
+- Memory grows as you visit levels: about 2.2 GB in the first levels, up to **4.5 GB** in a long session (Mac mini M4, five of the six worlds). With HD off: 0.8 GB, measured in the first level.
+- In 15 of the 76 levels a script went through, many pictures stayed original with HD on. We are looking for the reason.
 - Heavy work beside the game (a large build, for example) can cause short sound gaps.
 - The far backdrops and the full-screen pictures (loading screens, transitions) stay original.
 - 261 of the 1001 pictures are loaded when they are first needed, so the original may show for a moment.

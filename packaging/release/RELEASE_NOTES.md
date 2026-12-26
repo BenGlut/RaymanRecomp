@@ -20,7 +20,8 @@ picture, sound or BIOS of Sony is in it.
 | First level, start to end; new game saved, then loaded after a restart | yes, with 0.1.0 | not tested | not tested |
 
 Known issues with HD on:
-- Memory: about 2.2 GB, against 0.8 GB with HD off.
+- Memory grows as you visit levels: about 2.2 GB in the first levels, up to **4.5 GB** in a long session (Mac mini M4, five of the six worlds). With HD off: 0.8 GB, measured in the first level.
+- In 15 of the 76 levels a script went through, many pictures stayed original with HD on. We are looking for the reason.
 - Heavy work beside the game (a large build, for example) can cause short sound gaps: 20 in the last 8 minutes of one test, the longest a quarter of a second.
 - 740 of the 1001 pictures are loaded before the game starts. The other 261 are loaded when they are first needed: the original may show for a moment.
 - The far backdrops and the full-screen pictures (loading screens, transitions) stay original: the game does not draw them as textures.
