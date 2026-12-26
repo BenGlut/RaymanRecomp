@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """selftest_dualpass.py: dualpass.py on made-up drawings, without a disc, without the AI. Some seconds. Contains no game data."""
-import os, subprocess, sys, tempfile, zlib
+import multiprocessing, os, subprocess, sys, tempfile, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dualpass as d
 
@@ -53,12 +53,38 @@ def test_textures(tmp):
     w, h, c, p = view('1.png'); assert (w, h, c) == (64, 64, 4) and set(p[3::4]) == {0, 255} and not any(any(p[i:i + 3]) for i in range(0, len(p), 4) if not p[i + 3])
     assert d.follow(a, two) and d.follow(d.texture(16, 16, bytes(range(16)) * 16, tuple(v * 0x421 for v in range(1, 17))), tuple(v % 5 * 0x842 + 1 for v in range(16))) is None, 'a palette that turns the drawing into another one keeps pass 1'
     rows = [bytes(p[y * 256:(y + 1) * 256]) for y in range(64)]; names = [('4.png', None, False), ('5.png', one, False)]; assert d.texture_2((a, tmp, names, [alphas[0]] * 2, rows, None)) == 2 and view('4.png') == view('5.png') == view('1.png')
+    # a palette that no straight line follows: pass 1 stays, unless the art asks for redraw; then each dot has its entry's colour in that palette
+    four = tuple(v * 0x421 for v in (4, 12, 20, 28)); odd = (0x1F, 0x7C00, 0x3E0, 0x7FFF); q = bytes(n % 16 // 4 for n in range(256)); c = d.texture(16, 16, q, four); names = [('6.png', None, False), ('7.png', odd, False)]; assert d.follow(c, odd) is None
+    al = d.texture_1((c, tmp, names)); _, _, _, p = view('6.png'); rows = [bytes(p[y * 256:(y + 1) * 256]) for y in range(64)]; pass_1 = view('7.png'); os.remove(os.path.join(tmp, '7.png')); assert d.texture_2((c, tmp, names, al, rows, None)) == 1 and not os.path.exists(os.path.join(tmp, '7.png'))
+    c = d.texture(16, 16, q, four, redraw=True); near = [bytes(min(v + 5, 255) if k % 4 < 3 else v for k, v in enumerate(r)) for r in rows]; assert d.texture_2((c, tmp, names, al, near, None)) == 2 and view('7.png') == pass_1, 'drawn back to its entries, then coloured'
+    same = (four[0], four[1], four[1], four[3]); assert d.told_apart(c, odd) and not d.told_apart(d.texture(16, 16, q, same), odd), 'two entries of one colour cannot be told apart'
     wave = bytes(1 + n % 16 // 4 % 2 for n in range(256)); assert d.texture(16, 16, wave, one).more[1], 'a texture that repeats is wrapped'
     kit = os.path.join(tmp, 'kit'); t = d.Tool('Self test', 'selftest_dualpass.py', 1, 'replacements', None, config='X: 1\n'); os.makedirs(os.path.join(kit, 'replacements')); open(os.path.join(kit, 'replacements', 'texupload-1.png'), 'w').close()
     d.write_ini(t, kit, 2); assert sorted(os.listdir(kit)) == ['config.yaml', 'made.txt', 'replacements'] and d.info(t, kit) == (1, 2) and d.untouched(t, kit)
 
+def test_follow(tmp):
+    """one index picture for every palette: two parts, left and right, each with its own palette"""
+    disc = ball(16, 6, 1); px = tuple((16 if n % 16 > 7 else 0) + (v and 1 + (n // 16 > 7)) for n, v in enumerate(disc)); pal = (0, 0x1F, 0x3E0, 0x7FFF) + (0,) * 12 + (0, 0x7C00, 0x3FF, 0x421) + (0,) * 12
+    a = d.Art(16, 16, px, pal, follow=16); rows = d.plain(a); assert isinstance(rows, d.Kept)
+    own = lambda rows: all(v >> 4 == px[(y // 4) * 16 + x // 4] >> 4 for y, r in enumerate(rows) for x, v in enumerate(r)); assert own(rows.rows()) and {v for r in rows.rows() for v in r} == {0, 1, 2, 16, 17, 18}
+    big = d.dyed(rows.rows(), pal); near = [bytes(min(v + 5, 255) if k % 4 < 3 else v for k, v in enumerate(r)) for r in big]; assert d.back(a, near) == rows.rows(), 'a small change of colour keeps the entry'
+    data = bytes((px[i] & 15) | (px[i + 1] & 15) << 4 for i in range(0, 256, 2)); f = os.path.join(tmp, 'car.png'); assert d.write_sheet((f, 4, 16, data, 0, None, [((0, 0, 16, 16), rows)], None)) == 1
+    w, h, c, p = d.read_png(f); assert (w, h) == (64, 64) and p[::4] == b''.join(bytes(v & 15 for v in r) for r in rows.rows())
+    one = d.Art(8, 8, ball(8, 3, 1), (0, 0x1F, 0x1F), follow=1); assert {v for r in d.plain(one).rows() for v in r} == {0, 1}, 'an entry that the drawing does not use is not taken'
+    # the whole second half, with a stand-in for the AI: the index picture is written again from its picture
+    keep = d.cards, d.try_card, d.ask_ai; new = os.path.join(tmp, 'new'); work = os.path.join(tmp, 'work'); os.makedirs(new); os.makedirs(work)
+    def ai(exe, card, src, dst, say, state):
+        for n in os.listdir(src): w, h, c, b = d.read_png(os.path.join(src, n)); d.png(os.path.join(dst, n), w * 2, h * 2, b''.join(q * 2 for q in (b''.join(b[i:i + 4] * 2 for i in range(y * w * 4, (y + 1) * w * 4, 4)) for y in range(h))))
+        return 0, ''
+    d.cards, d.try_card, d.ask_ai = lambda *_: [(0, 'none')], lambda *_: None, ai
+    try:
+        crc = zlib.crc32(data); sheets = {crc: dict(w=4, h=16, data=data, put={}, index=(0, {(0, 0, 16, 16): 0}))}; say = d.Report(False)
+        with multiprocessing.Pool(1) as pool: rows = d.pack_1([a], sheets, new, say, pool, 0, .1); f = os.path.join(new, '%08x-index.png' % crc); os.remove(f); n, bad, err, _ = d.pack_2(TOOL, None, [a], sheets, rows, new, say, work, pool, .1, .2, .3)
+        assert (n, bad, err, os.listdir(new)) == (1, 0, None, [os.path.basename(f)]) and set(d.read_png(f)[3][::4]) == {0, 1, 2}
+    finally: d.cards, d.try_card, d.ask_ai = keep
+
 if __name__ == '__main__':
     if len(sys.argv) > 1: d.run(TOOL)
     else:
-        with tempfile.TemporaryDirectory() as t: test(t); test_textures(t)
+        with tempfile.TemporaryDirectory() as t: test(t); test_textures(t); test_follow(t)
         print('dualpass.py: OK')
