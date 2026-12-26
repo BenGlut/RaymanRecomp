@@ -60,7 +60,8 @@ for f in CMakeLists.txt game.toml game_options.toml VERSION codegen_setup.c \
          assets/psxrecomp.png; do
   args+=(--project-file "$f")
 done
-args+=(--project-dir seeds)
+# tools/assets makes an HD texture pack from the player's disc (rayman_hdpack.py).
+args+=(--project-dir seeds --project-dir tools/assets)
 RAY_RELEASE_VERSION="$(cat VERSION)" psxrecomp/tools/package_setup_host.sh \
   --build-dir build-ci --artifact "${ARTIFACT}" \
   --zip-prefix RaymanRecomp --exe-name "${EXE}" \
