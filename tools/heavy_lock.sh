@@ -1,5 +1,5 @@
 #!/bin/bash
-# shared from the notes folder (shared/heavy_lock.sh), v4: a priority is a head start, every job is logged, a stuck job is stopped
+# shared from the notes folder (shared/heavy_lock.sh), v5: a priority is a head start, every job is logged, a stuck job is stopped, a job that ends leaves no program open
 # Every build AND every run of a game goes through it: one at a time for all projects.
 # HEAVY_PRIO: 1 = asked for by the owner now, 5 = the rest (default). Each level is a head start of ten minutes, so nobody waits for ever.
 #   Typed by hand for one command, never written in a script.
@@ -15,6 +15,7 @@ LOG="${HEAVY_LOG:-${LOCK%.lock}.log}"; NOTE="$LOCK.note"; MAX_S="${HEAVY_MAX_S:-
 case "$PRIO" in [1-9]) ;; *) PRIO=5 ;; esac
 [ $# -ge 2 ] || { echo "usage: heavy_lock.sh <tag> <cmd...>" >&2; exit 2; }
 TAG="$(printf %s "$1" | tr -c 'A-Za-z0-9._-' '_')"; shift
+command -v -- "$1" >/dev/null 2>&1 || { echo "heavy_lock: '$1' cannot be started (missing, or no chmod +x): not queued" >&2; exit 2; }   # said now, not after the wait
 QUEUE="$LOCK.queue"; mkdir -p "$QUEUE"
 started() { LC_ALL=C /bin/ps -o lstart= -p "$1" 2>/dev/null | tr -s ' ' '_' | sed 's/_$//'; }
 alive() {                              # $1 = text of a lock: true while that process still runs
@@ -78,8 +79,14 @@ set -m; "$@" </dev/null & CHILD=$!; set +m                           # a process
     fi
     sleep "${HEAVY_WATCH_S:-5}"
   done ) >/dev/null 2>&1 & WATCH=$!
-stop() { kill -"$1" -"$CHILD" 2>/dev/null; wait "$CHILD" 2>/dev/null; kill "$WATCH" 2>/dev/null; note "$2"; exit "$2"; }
+leftovers() {                          # a job that ended leaves nothing open: a game whose script stopped too early held its port for the next job
+  local n=0; kill -0 -"$CHILD" 2>/dev/null || return 0
+  echo "heavy_lock: $TAG left programs open, closed: $(/bin/ps -axo pgid=,pid=,comm= | awk -v g="$CHILD" '$1==g{$1="";printf "%s;",$0}')" >&2
+  kill -TERM -"$CHILD" 2>/dev/null
+  while kill -0 -"$CHILD" 2>/dev/null; do n=$((n + 1)); [ $n -gt "${HEAVY_GRACE_S:-10}" ] && { kill -KILL -"$CHILD" 2>/dev/null; break; }; sleep 1; done
+}
+stop() { kill -"$1" -"$CHILD" 2>/dev/null; wait "$CHILD" 2>/dev/null; kill "$WATCH" 2>/dev/null; leftovers; note "$2"; exit "$2"; }
 trap 'stop TERM 143' TERM; trap 'stop INT 130' INT
 wait "$CHILD"; RC=$?
 case "$(cat "$NOTE" 2>/dev/null)" in late*) wait "$WATCH" 2>/dev/null ;; *) kill "$WATCH" 2>/dev/null ;; esac   # late: let it finish off what is left
-note "$RC"; exit $?
+leftovers; note "$RC"; exit $?
