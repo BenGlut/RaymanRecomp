@@ -58,6 +58,15 @@ text = "The free OpenBIOS is in the kit: no BIOS file to look for"
 id = "hd"
 text = "HD pictures 4 times larger, made on your computer from your own disc; the far backdrops and the full-screen pictures stay original"
 
+[[mods]]
+id = "rayman.hd-textures"
+name = "HD Textures (from your disc)"
+text = "Makes HD textures from your own disc, once, then uses them"
+since = "0.2.0"
+tested = "macOS"
+experimental = false
+offline_only = false
+
 [[controls]]
 pad = "D-pad"
 action = "Move, crouch, climb"
