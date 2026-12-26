@@ -1,0 +1,6 @@
+# From power-on to the choice of memory card or password. Needs a cold start.
+1700 !language
+X4 music:700                    # English; the jingle of track 2 must play to its end by itself
+is:finished=1 is:track=2
+900 !film
+until:menu=1:6000:S 200 !title is:track=33

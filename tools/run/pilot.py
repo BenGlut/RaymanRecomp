@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""pilot.py "<plan>": drive the game frame by frame, by a short plan. Start the game with PSX_X_DEBUG_PAUSE=1 (run.sh keeps the variable).
+Words of a plan: 60 = wait 60 frames; X4 = hold Cross 4 frames, then 2 frames free; R+X20 = both; !name = picture logs/shots/name.png;
+save1 load1 = save state, slot 1; until:menu=1:3000:X = press X every 40 frames until the value is reached (or fail after 3000 frames);
+R+X?fx>450 = hold both, frame by frame, until the feet are past 450 (any value printed by log, > < = !; etat 2 = in the air);
+@start = the plan in tools/run/plans/start.txt (# starts a remark); is:level=2 = stop with an error if it is not so;
+log = print the values; objects = list the level's objects; map = the level's blocks as text;
+music:300 = 300 frames, with each piece of music: track, from and to in seconds, seconds heard; fade:200 = the CD volume every 5 frames; wav:name = the last sound (needs build.sh measure). Buttons: X O Q(square) T U D L R S(start) E(select) L1 L2 R1 R2."""
+import glob, os, re, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from dbg import call
+W = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+BIT = dict(E=0, S=3, U=4, R=5, D=6, L=7, L2=8, R2=9, L1=10, R1=11, T=12, O=13, X=14, Q=15)
+ADDR = dict(menu=(0x801FAE58, 1), ingame=(0x801CE38D, 1), world=(0x801FD360, 2), level=(0x801FC730, 2), new_level=(0x801FC6B0, 2), new_world=(0x801FD280, 2),
+            video=(0x801CEAC0, 1), track=(0x801D6FA0, 1), reports=(0x801FC710, 2), finished=(0x801CE3C8, 2), pause=(0x801CE38C, 1), xmap=(0x801FB170, 2), ymap=(0x801FB178, 2),
+            x=(0x801F8E6C, 2), y=(0x801F8E6E, 2), etat=(0x801F8EA6, 1), sub=(0x801F8EA8, 1), hp=(0x801F8EB0, 1), lives=(0x801E4230, 2), cmdind=(0x801FB168, 2))
+def ram(a, n): return int.from_bytes(bytes.fromhex(call('read_ram', addr=hex(a), len=n)['hex']), 'little')
+def value(k):
+    if k in ('fx', 'fy'): return value('x') + 80 if k == 'fx' else value('y') + ram(0x801F8EA3, 1)      # the feet of Rayman
+    a, n = ADDR[k]; v = ram(a, n)
+    return int(f'{v:x}') if k == 'track' else v - 65536 if v > 32767 else v      # the game keeps the track in BCD
+def state(): return {k: value(k) for k in ADDR}
+def hold(keys, k, op, v, most=600):
+    for _ in range(most):
+        x = value(k)
+        if (x > v if op == '>' else x < v if op == '<' else x == v if op == '=' else x != v): return
+        step(1, keys)
+    shot('stuck'); log(True); sys.exit(f'FAILED: {keys}?{k}{op}{v}')
+def objects():
+    base, n = ram(0x801D6FC0, 4), ram(0x801D6FC4, 1); out = []
+    for i in range(n):
+        d = bytes.fromhex(call('read_ram', addr=hex(base + i * 112), len=112)['hex']); g = lambda o: int.from_bytes(d[o:o + 2], 'little', signed=True)
+        out.append((i, d[0x63], g(0x1C), g(0x1E), d[0x52], d[0x56], d[0x58]))
+    return out
+def level_map():
+    w, h, p = ram(0x801F5FC8, 2), ram(0x801F5FCA, 2), ram(0x801F5FD0, 4); d = b''
+    while len(d) < w * h * 2: d += bytes.fromhex(call('read_ram', addr=hex(p + len(d)), len=min(1024, w * h * 2 - len(d)))['hex'])
+    print(f'map {w} x {h} blocks of 16; Rayman stands at x + 80, y + {ram(0x801F8EA3, 1)}; one letter = the kind of block, . = air')
+    for y in range(h): print(f'{y * 16:5d} ' + ''.join('.r/\\1234HB~cL?-#ghijklmnXCpqrst'[(d[2 * (y * w + x) + 1] >> 2) & 31] for x in range(w)))
+    sys.stdout.flush()
+bcd = lambda v: (v >> 4) * 10 + (v & 15)
+def position():                             # seconds in the track, from the drive's last report to the game (None: the report gave the place on the disc)
+    m, s, f = (ram(a, 1) for a in (0x801E5860, 0x801E5558, 0x801E5F60))
+    return bcd(m) * 60 + bcd(s & 127) + bcd(f & 127) / 75 if s & 128 else None
+def music(n, every=5):                      # each piece of music: from where to where in its track, in seconds, and how much of it was heard
+    length = {i + 1: (os.path.getsize(f'{W}/ISO/{f}') // 2352 - 150) / 75 for i, f in enumerate(re.findall(r'FILE "(.+?)"', open(glob.glob(f'{W}/ISO/*.cue')[0]).read()))}
+    cur = None
+    def end():
+        if cur: print(f"  frames {cur['f']}-{call('frame')['frame']}: track {cur['g']} from {cur['a']} s to {cur['z']} s of {length.get(cur['g'], 0):.1f}, heard {(cd_sound()['audible'] - cur['h']) / 44100:.1f} s", flush=True)
+    for i in range(0, n, every):
+        step(every); g = value('track'); sec = position() if value('reports') else None
+        if not cur or g != cur['g'] or sec is not None and cur['z'] is not None and not -0.5 < sec - cur['z'] < 3: end(); cur = dict(f=call('frame')['frame'], g=g, a=None, z=None, h=cd_sound()['audible'])
+        if sec is not None:
+            if cur['a'] is None: cur['a'] = round(sec, 1)
+            cur['z'] = round(sec, 1)
+    end()
+def fade(n):                                # the CD volume that the game sets, every 5 frames
+    v = []
+    for i in range(0, n, 5): step(5); v.append(call('spu_status')['cd_l'])
+    print('  CD volume:', *v, flush=True)
+def cd_sound():
+    a = call('audio_stats'); return next((x for x in a.get('taps', []) if x.get('name') == 'cd_in'), str(a)[:200])
+def pad(keys):
+    b = 0xFFFF
+    for k in filter(None, keys.split('+')): b &= ~(1 << BIT[k])
+    return b
+def step(n, keys=''):
+    r = call('step', frames=n, buttons=f'0x{pad(keys):04X}', wait=True)
+    if not r.get('ok'): sys.exit(f'FAILED: step: {r}')
+    return r
+def shot(name):
+    if call('screenshot_file', path=f'{W}/logs/shots/{name}.png').get('ok') or call('present_shot', path=f'{W}/logs/shots/{name}.png').get('ok'): return
+    print(f'{name}: the screen is off', flush=True)
+def slot(op, n):
+    r = call('savestate', op=op, slot=n)
+    if not r.get('ok'): return r
+    step(2); return call('savestate_status')
+def connect():
+    for _ in range(120):
+        try: call('frame'); break
+        except (OSError, ValueError): time.sleep(0.5)
+    r = call('pause')
+    if not r.get('ok'): sys.exit(f'FAILED: {r} (PSX_X_DEBUG_PAUSE=1 is missing)')
+old = {}
+def log(always=False):
+    global old
+    s = state(); d = {k: v for k, v in s.items() if v != old.get(k) and k not in ('reports', 'xmap', 'ymap', 'x', 'y', 'etat', 'sub', 'cmdind')}
+    if d or always: print(call('frame')['frame'], s if always else d, flush=True)
+    old = s; return s
+def run(plan):
+    for w in plan.split():
+        if w[0] == '@': print(w, flush=True); run(' '.join(l.split('#')[0] for l in open(f'{W}/tools/run/plans/{w[1:]}.txt'))); continue
+        if w.startswith('is:'):
+            k, v = w[3:].split('='); got = value(k)
+            if got != int(v): shot('wrong'); log(True); sys.exit(f'FAILED: {k} is {got}, not {v}')
+            print(f'  ok: {k} is {v}', flush=True); continue
+        if w.isdigit(): step(int(w))
+        elif w[0] == '!': shot(w[1:])
+        elif w == 'log': log(True)
+        elif w.startswith('music:'): music(int(w[6:]))
+        elif w.startswith('fade:'): fade(int(w[5:]))
+        elif w == 'map': level_map()
+        elif w == 'objects': print('number type x y bx state sub:', *objects(), sep='\n  ', flush=True)      # type 42 = the sign at the end of a level
+        elif w.startswith(('save', 'load')): print(w, slot(w[:4], int(w[4:])), flush=True)
+        elif w.startswith('wav:'): print(call('audio_wav', path=f'{W}/logs/{w[4:]}.wav', tap=1))
+        elif '?' in w:
+            m = re.match(r'(.*)\?(\w+)([<>=!])(-?\d+)$', w); hold(m[1], m[2], m[3], int(m[4]))
+        elif w.startswith('until:'):
+            _, c, n, key = w.split(':'); k, v = c.split('='); n = int(n)
+            while state()[k] != int(v):
+                if n <= 0: shot('stuck'); log(True); sys.exit(f'FAILED: {w}')
+                step(4, key); step(36); n -= 40; log()
+        else:
+            i = len(w)
+            while w[i - 1].isdigit(): i -= 1
+            if w[i - 1] in 'LR' and i < len(w) and w[i:] in ('1', '2'): keys, n = w, 4       # L1, R2: a button, not a time
+            else: keys, n = w[:i], int(w[i:] or 4)
+            step(n, keys); step(2)
+        log()
+if __name__ == '__main__':
+    if len(sys.argv) < 2: sys.exit(__doc__)
+    connect(); t = time.time(); f = call('frame')['frame']; run(sys.argv[1]); d = call('frame')['frame'] - f
+    print(f'{d} frames in {time.time() - t:.0f} s; unknown dispatches: {call("dispatch_stats").get("miss_total")}')
+    if call('dispatch_stats').get('miss_total'): sys.exit('FAILED: unknown code was called')

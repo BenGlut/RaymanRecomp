@@ -1,0 +1,5 @@
+# From the title, after @start: a new game in the second place of the card, named B C D, up to the world map
+X4 until:menu=3:600: 100 D4 60 X4 100
+D4 20 X4 40 D4 20 D4 20 X4 40 D4 20 D4 20 D4 20 X4 60 !named
+X4 200 !named2 until:menu=4:1200:X 100 !options
+X4 700 !map

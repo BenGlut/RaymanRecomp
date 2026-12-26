@@ -1,0 +1,9 @@
+# World 1, level 1, from the world map to the sign at its end
+until:ingame=1:3000:X is:world=1 is:level=1 is:track=3 200 !level1
+R?fx>445 R+X?etat=2 R+X16 R?fx>478 ?etat!2 30        # onto the red flower, over the water
+R+X16 R8 R?etat!2 30 !flower
+R?fx>815 R+X?etat=2 R+X16 R?fx>905 R?etat!2 R?fx>940 R+X?etat=2 R+X16 R?fx>1035 R?etat!2 R?fx>1150
+R+X?etat=2 X16 R?fx>1185 ?etat!2 R+X?etat=2 X16 R?fx>1215 ?etat!2 L4 L+X?etat=2 L+X16 L?fx<1160 ?etat!2
+L?fx<1125 L+X?etat=2 L+X18 L?fx<1070 ?etat!2 R?fx>1078 R+X?etat=2 R+X18 R?fx>1135 ?etat!2 !top
+R?etat=3 is:sub=23 !sign fade:100
+until:level=2:900: until:ingame=1:900: 100 is:track=8 is:lives=3 !level2

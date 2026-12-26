@@ -3,8 +3,9 @@
 # A game run is heavy: tools/heavy_lock.sh rayman-first tools/run/run.sh build-release tools/run/first_run.py
 # Started over SSH the game may get no window: it is then started again with --headless. The pictures come from the game's video memory, and it runs
 # as fast as it can: no speed measured there counts. GAME_WINDOW=--headless asks for that at once.
+# PSX_VSYNC=0: with the screen of the computer asleep, a picture that waits for the screen never comes and the game stops after a few frames.
 source "$(dirname "$0")/env.sh"; DIR="$1"; SCRIPT="$2"; shift 2; mkdir -p logs/shots saves-test
-export SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy PSX_DEBUG_SERVER=1 PSX_INTERNAL_RESOLUTION=native PSX_SUPERSAMPLE=1.0 PSX_AA_MODE=off
+export PSX_VSYNC=0 SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy PSX_DEBUG_SERVER=1 PSX_INTERNAL_RESOLUTION=native PSX_SUPERSAMPLE=1.0 PSX_AA_MODE=off
 listening() { lsof -nP -iTCP:4374 -sTCP:LISTEN >/dev/null 2>&1; }
 listening && { echo "port 4374 is in use"; exit 1; }
 CUE="$(ls ISO/*.cue | head -1)"; G=""; trap '[ -n "$G" ] && { kill $G 2>/dev/null; wait $G 2>/dev/null; }' EXIT

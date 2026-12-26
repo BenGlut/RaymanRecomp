@@ -1,0 +1,4 @@
+# From the title, after @start, in a new run of the game: load the second game of the card that @new_game made, and start it
+X4 until:menu=3:600: 400 D4 60 !card
+X4 until:menu=4:1200: 100 X4 700 300 !loaded
+until:ingame=1:3000:X is:world=1 is:level=1 is:lives=3 200 !loaded_level

@@ -43,3 +43,13 @@ with its neighbours from the map, or seams show. Tile colour tables change with 
 
 ## Limits
 Nothing published. The disc and anything taken from it stay on the owner's two Macs (this one and the Mac mini that builds).
+
+## What the runs of 2026-12-26 showed (Mac mini M4, macOS, no window, as fast as it can)
+- OpenBIOS starts the game. Order: piracy notice, language menu (only Cross chooses), jingle of track 2, film, title, choice of card or password.
+- Replay it: `PSX_X_DEBUG_PAUSE=1 GAME_WINDOW=--headless tools/run/run.sh build-release tools/run/pilot.py "@start @new_game @level1"`; then, in a new run, `"@start @load_game"`.
+- Level 1-1 is played from start to sign, level 1-2 starts, 0 unknown code. The game made in one run is on the card, and starts, in the next run.
+- Music of level 1-1: track 3 to 67.3 s of 67.4, then 20.5 s of track 8 from a changing place, then track 3 again; the same three times in a row.
+  Level 1-2: track 8 to 59.1 s of 59.4, then from its start. The game's own fades step the CD volume from 9030 to 0 at the sign, and from 0 to 3612 into track 8.
+- The sign at the end of a level fades the music out and plays a sound effect; it does not play track 29.
+- `PS1_Music_track` is in BCD: 48 read as a plain number is track 30.
+- Not measured yet: speed, sound gaps, and the interpreter's share, in a window at normal speed.
