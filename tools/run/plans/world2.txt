@@ -1,0 +1,4 @@
+# From the title, after @start: a password opens the map up to Bongo Hills, the first level of the second world
+D4 30 !choice X4 200 !password_menu X4 200 !password_screen password:4 20 !password_typed S4 400 !accepted X4 700 !map2 log
+# the save place above the first level: a game started by password has no card, the place shows the password again
+U4 200 !save_place D4 200 R4 250 !lagoon log R4 300 !bongo_place log X4 1200 !bongo log is:world=2 save5 R40 60 !bongo2 R+X30 R60 !bongo3 log music:200

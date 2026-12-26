@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """pilot.py "<plan>": drive the game frame by frame, by a short plan. Start the game with PSX_X_DEBUG_PAUSE=1 (run.sh keeps the variable).
-Words of a plan: 60 = wait 60 frames; X4 = hold Cross 4 frames, then 2 frames free; R+X20 = both; !name = picture logs/shots/name.png;
+Words of a plan: 60 = wait 60 frames; X4 = hold Cross 4 frames, then 2 frames free; R+X20 = both; !name = picture logs/shots/name.png (!!name = as the window shows it);
 save1 load1 = save state, slot 1; until:menu=1:3000:X = press X every 40 frames until the value is reached (or fail after 3000 frames);
 R+X?fx>450 = hold both, frame by frame, until the feet are past 450 (any value printed by log, > < = !; etat 2 = in the air);
 @start = the plan in tools/run/plans/start.txt (# starts a remark); is:level=2 = stop with an error if it is not so;
-log = print the values; objects = list the level's objects; map = the level's blocks as text;
-music:300 = 300 frames, with each piece of music: track, from and to in seconds, seconds heard; fade:200 = the CD volume every 5 frames; quiet:200 = is there any sound? wav:name = the last sound (needs build.sh measure). Buttons: X O Q(square) T U D L R S(start) E(select) L1 L2 R1 R2."""
+log = print the values; objects = list the level's objects; map = the level's blocks as text; dump:1, dump:0 = keep each picture that the game draws in the texture pack's folder dumps (needs a pack);
+music:300 = 300 frames, with each piece of music: track, from and to in seconds, seconds heard; password:4 = type the password that opens the map up to place 4 (Bongo Hills); fade:200 = the CD volume every 5 frames; quiet:200 = is there any sound? wav:name = the last sound (needs build.sh measure). Buttons: X O Q(square) T U D L R S(start) E(select) L1 L2 R1 R2."""
 import glob, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dbg import call
@@ -13,7 +13,7 @@ W = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..
 BIT = dict(E=0, S=3, U=4, R=5, D=6, L=7, L2=8, R2=9, L1=10, R1=11, T=12, O=13, X=14, Q=15)
 ADDR = dict(menu=(0x801FAE58, 1), ingame=(0x801CE38D, 1), world=(0x801FD360, 2), level=(0x801FC730, 2), new_level=(0x801FC6B0, 2), new_world=(0x801FD280, 2),
             video=(0x801CEAC0, 1), track=(0x801D6FA0, 1), reports=(0x801FC710, 2), finished=(0x801CE3C8, 2), pause=(0x801CE38C, 1), xmap=(0x801FB170, 2), ymap=(0x801FB178, 2),
-            x=(0x801F8E6C, 2), y=(0x801F8E6E, 2), etat=(0x801F8EA6, 1), sub=(0x801F8EA8, 1), hp=(0x801F8EB0, 1), lives=(0x801E4230, 2), cmdind=(0x801FB168, 2))
+            x=(0x801F8E6C, 2), y=(0x801F8E6E, 2), etat=(0x801F8EA6, 1), sub=(0x801F8EA8, 1), hp=(0x801F8EB0, 1), lives=(0x801E4230, 2), cmdind=(0x801FB168, 2), place=(0x801E6A30, 1))      # place = where Rayman stands on the world map
 def ram(a, n): return int.from_bytes(bytes.fromhex(call('read_ram', addr=hex(a), len=n)['hex']), 'little')
 def value(k):
     if k in ('fx', 'fy'): return value('x') + 80 if k == 'fx' else value('y') + ram(0x801F8EA3, 1)      # the feet of Rayman
@@ -72,6 +72,30 @@ def step(n, keys=''):
 def shot(name):
     if call('screenshot_file', path=f'{W}/logs/shots/{name}.png').get('ok') or call('present_shot', path=f'{W}/logs/shots/{name}.png').get('ok'): return
     print(f'{name}: the screen is off', flush=True)
+def password(level, lives=9):               # the letters (places in the game's list) of a password that opens the map up to this place; 4 = Bongo Hills, the first
+    c = [0] * 10                            # level of the second world. The bits and the check sum are in other places than in the American program (NOTES.md)
+    for i, (n, b) in enumerate(((3, 4), (1, 3), (7, 1), (0, 4), (4, 2))): c[n] |= (level >> i & 1) << b
+    for i, (n, b) in enumerate(((0, 2), (1, 1), (2, 3), (3, 1), (6, 4), (5, 2), (6, 2))): c[n] |= (lives >> i & 1) << b
+    if level > 3: c[3] |= 8                 # Moskito's Nest is open too
+    table = bytes.fromhex(call('read_ram', addr='0x801C06B4', len=84)['hex']); xor, weight, order = table[:10], table[10:20], list(table[52:84])
+    c = [a ^ b for a, b in zip(c, xor)]; total = sum((a >> 1) * w for a, w in zip(c, weight))
+    return [order.index(a & 30 | total >> 9 - i & 1) for i, a in enumerate(c)]
+def type_password(level):                   # on the password screen, as a player types it: up or down to the letter, right to the next, Start
+    want = password(level)
+    for i, w in enumerate(want):
+        for _ in range(40):
+            if (now := ram(0x801FAB38 + i, 1)) == w: break
+            step(4, 'U' if (w - now) % 32 <= 16 else 'D'); step(4)
+        else: shot('password_stuck'); sys.exit(f'FAILED: letter {i} of the password stays {now}, wanted {w}')
+        if i < 9: step(4, 'R'); step(4)
+    print('  typed:', [ram(0x801FAB38 + i, 1) for i in range(10)], 'wanted:', want, flush=True)
+def big_shot(name):                         # the picture as the window shows it, with HD textures: needs a window (GAME_RES=960 or more), not --headless
+    a = call('present_shot_seq')['seq']; r = call('present_shot', path=f'{W}/logs/shots/{name}.png')
+    if not r.get('ok'): sys.exit(f'FAILED: {r}')
+    for _ in range(100):
+        if call('present_shot_seq')['seq'] != a: return
+        step(1)
+    sys.exit(f'FAILED: no picture {name}')
 def slot(op, n):
     r = call('savestate', op=op, slot=n)
     if not r.get('ok'): return r
@@ -96,8 +120,11 @@ def run(plan):
             if got != int(v): shot('wrong'); log(True); sys.exit(f'FAILED: {k} is {got}, not {v}')
             print(f'  ok: {k} is {v}', flush=True); continue
         if w.isdigit(): step(int(w))
+        elif w[:2] == '!!': big_shot(w[2:])
         elif w[0] == '!': shot(w[1:])
         elif w == 'log': log(True)
+        elif w.startswith('dump:'): call('hd_textures', dump=int(w[5:])); step(2); r = call('hd_textures'); print('  HD:', {k: r.get(k) for k in ('dump', 'replacement_count', 'draw_queries', 'matched_draws', 'applied_draws', 'dumped_textures', 'diagnostic')}, flush=True)
+        elif w.startswith('password:'): type_password(int(w[9:]))
         elif w.startswith('music:'): music(int(w[6:]))
         elif w.startswith('fade:'): fade(int(w[5:]))
         elif w.startswith('quiet:'):

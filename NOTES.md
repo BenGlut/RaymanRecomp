@@ -46,6 +46,9 @@ The disc and anything taken from it stay on the owner's two Macs (this one and t
 
 ## What the runs of 2026-12-26 showed (Mac mini M4, macOS, no window, as fast as it can)
 - OpenBIOS starts the game. Order: piracy notice, language menu (only Cross chooses), jingle of track 2, film, title, choice of card or password.
+- Passwords of the European disc are not those of the American one: same tables (0x801C06B4), other places. As (letter, bit), low bit first:
+  level (3,4) (1,3) (7,1) (0,4) (4,2); lives (0,2) (1,1) (2,3) (3,1) (6,4) (5,2) (6,2); continues (5,1) (4,4) (7,4) (8,1); the check sum's bit i is
+  bit 0 of letter 9-i. Found by running the disc's own check (0x8012FB2C, 0x8012FFC4) outside the game. `password:4` of pilot.py types one.
 - Replay it: `PSX_X_DEBUG_PAUSE=1 GAME_WINDOW=--headless tools/run/run.sh build-release tools/run/pilot.py "@start @new_game @level1"`; then, in a new run, `"@start @load_game"`.
 - Level 1-1 is played from start to sign, level 1-2 starts, 0 unknown code. The game made in one run is on the card, and starts, in the next run.
 - Music of level 1-1: track 3 to 67.3 s of 67.4, then 20.5 s of track 8 from a changing place, then track 3 again; the same three times in a row.
