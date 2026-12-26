@@ -1,49 +1,259 @@
-# Rayman Recompiled
+<h1 align="center">Rayman Recompiled</h1>
 
-![The icon of this project: an R in four parts](assets/psxrecomp.png)
+<p align="center">
+  <b>The 1995 PlayStation platform game, running as a native program on your computer.</b><br>
+  Full speed, the music of the disc, no BIOS to find. Built from <i>your own</i> disc.
+</p>
 
-Rayman for the PlayStation (1995, European disc SLES-00049), translated to native code for macOS, Windows and Linux with
-[psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp).
+<p align="center">
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/rayman/"><img src="docs/readme/site.svg" width="460" alt="Visit the game page: videos, features and install guide"></a>
+</p>
 
-**You need your own disc, and nothing else from Sony or Ubisoft.** The free OpenBIOS is in the kit: no BIOS file to look for. No code, picture
-or sound from the disc is in this repository or in the kit: the game is built on your computer, from your own disc image.
+<p align="center">
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/rayman/install/macos/"><img src="docs/readme/macos.svg" height="44" alt="Install on macOS"></a>
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/rayman/install/windows/"><img src="docs/readme/windows.svg" height="44" alt="Install on Windows"></a>
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/rayman/install/linux/"><img src="docs/readme/linux.svg" height="44" alt="Install on Linux"></a>
+  <a href="https://discord.gg/Ad9BwSzctP"><img src="docs/readme/discord.svg" height="44" alt="Join the Discord"></a>
+</p>
 
-## What was tested
+<p align="center">
+  <a href="https://github.com/BenGlut/RaymanRecomp/releases/latest"><img src="https://img.shields.io/github/v/release/BenGlut/RaymanRecomp?label=version&color=a874f0" alt="Latest version"></a>
+  <a href="https://github.com/BenGlut/RaymanRecomp/releases"><img src="https://img.shields.io/github/downloads/BenGlut/RaymanRecomp/total?color=555" alt="Downloads"></a>
+</p>
 
-On macOS, with the kit set up from the disc, a script played the game from the first menu to the end of the first level, and a new game was saved,
-then loaded after a restart. It also played 30 minutes in that level at full speed, without a sound gap. No person has played it yet.
-Later levels, the ending, a real controller, Windows and Linux were not tested. [ROADMAP.md](ROADMAP.md) has the details.
+<p align="center">
+  <img src="docs/readme/hero.jpg" alt="Rayman runs beside the lake of the first level and collects blue orbs" width="760">
+</p>
 
-## Play
+<p align="center"><sub>Recorded from this port.</sub></p>
 
-1. Make an image of your own disc: a `.cue` file with **all 51** `.bin` files beside it. Tracks 2 to 51 are the music; if one is missing, the disc is refused.
-2. Install the build tools. macOS: `xcode-select --install`, then `brew install cmake ninja python`. Linux: CMake, Ninja, Python 3.11 or newer
-   and a C and C++ compiler. Windows: the kit fetches its own.
-3. Unzip the kit, open **Rayman**, choose your `.cue`, and click **Generate & rebuild**. The game is built once, in 2 to 4 minutes
-   on an Apple Silicon Mac, then it starts. The folder grows to about 1.3 GB.
+<div align="center">
 
-In the first menu, the button that chooses the language is Cross. Your memory cards are in the kit's folder, in `saves` or in `build-release/saves`.
+| <img src="docs/readme/start.svg" width="36" height="36" alt=""> | <img src="docs/readme/speed.svg" width="36" height="36" alt=""> | <img src="docs/readme/played.svg" width="36" height="36" alt=""> | <img src="docs/readme/region.svg" width="36" height="36" alt=""> |
+|:---:|:---:|:---:|:---:|
+| **No BIOS to find** | **Original speed** | **Music from your disc** | **3 languages** |
+
+</div>
+
+<p align="center">
+  The guide in your language:
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/games/rayman/">English</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/fr/games/rayman/">Français</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/de/games/rayman/">Deutsch</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/es/games/rayman/">Español</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/it/games/rayman/">Italiano</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/pt/games/rayman/">Português</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/pl/games/rayman/">Polski</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/ru/games/rayman/">Русский</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/zh/games/rayman/">中文</a> ·
+  <a href="https://benglut.github.io/Recomp-Playstation-Games-PSX/ja/games/rayman/">日本語</a>
+</p>
+
+> [!IMPORTANT]
+> **You need your own copy of the game.** This project contains no game code or data
+> from the disc. The game is built on your computer from your disc image.
+
+## Contents
+
+- [What it looks like](#what-it-looks-like)
+- [What works](#what-works)
+- [Play in four steps](#play-in-four-steps)
+- [Controls](#controls)
+- [Troubleshooting](#troubleshooting)
+- For developers: [build from source](#build-from-source), [framework](#framework), [repository layout](#repository-layout)
+- [Credits](#credits), [license](#license) and [legal](#legal)
+
+## What it looks like
+
+| | | |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/language.jpg" alt="The language menu: English, Français, Deutsch"> | <img src="docs/screenshots/film.jpg" alt="The opening film: a valley with a river"> | <img src="docs/screenshots/level1.jpg" alt="Rayman at the start of the first level"> |
+| <img src="docs/screenshots/flower.jpg" alt="Rayman beside the lake, with blue orbs to collect"> | <img src="docs/screenshots/top.jpg" alt="Rayman jumps to the end sign of the first level"> | <img src="docs/screenshots/level2.jpg" alt="The start of the second level, in the forest"> |
+
+<p align="center"><sub>Pictures from this port, at the original resolution.</sub></p>
+
+## What works
+
+| | | |
+|---|---|---|
+| <img src="docs/readme/i-played.svg" width="24" height="24" alt=""> | **Levels** | The first level was played from start to end, and the second one starts. The rest of the game is not tested yet |
+| <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **Speed** | The original speed of the European disc, measured during 30 minutes in the first level |
+| <img src="docs/readme/i-start.svg" width="24" height="24" alt=""> | **Sound** | Music from the disc's own tracks, with its loops and fades; no gap in the 30 minutes |
+| <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **Memory card** | A new game saved, then loaded after a restart |
+| <img src="docs/readme/i-region.svg" width="24" height="24" alt=""> | **Languages** | English was played. French and German are in the menu, not tested yet |
+| <img src="docs/readme/i-disc.svg" width="24" height="24" alt=""> | **BIOS** | None to find: the free OpenBIOS is built in |
+
+This is an **early version**. A script played it on macOS (Apple Silicon); no person has played it yet, and a real controller
+is not tested. [ROADMAP.md](ROADMAP.md) lists every check and what comes next. Tell us how far you get:
+[open an issue](https://github.com/BenGlut/RaymanRecomp/issues) with your system and the place in the game.
+
+## Play in four steps
+
+### 1. Download the game for your system
+
+| <img src="https://img.shields.io/badge/-macOS-000000?style=flat-square&logo=apple&logoColor=white" alt="macOS"> | <img src="https://img.shields.io/badge/-Windows-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows"> | <img src="https://img.shields.io/badge/-Linux-FCC624?style=flat-square&logo=linux&logoColor=black" alt="Linux"> |
+|:---:|:---:|:---:|
+| Apple Silicon (M1 or newer) | Windows 10 / 11, 64-bit | x64 |
+| `…-macos-arm64.zip` | `…-windows-x64.zip` | `…-linux-x64.zip` |
+| **Played by a script** | Built and checked automatically, not yet played | Built automatically, not yet played |
+
+All three are on the **[latest release page](https://github.com/BenGlut/RaymanRecomp/releases/latest)**. Unzip yours into a
+folder of its own, for example `Documents/Rayman`.
+
+### 2. Have your disc image ready
+
+You need the **European (PAL) disc, SLES-00049**, as a `.cue` file with **all 51 `.bin` files** beside it. Tracks 2 to 51 are
+the music: if one is missing, the disc is refused. To make an image from your own disc, use
+[redumper](https://github.com/superg/redumper) with a CD drive.
+
+### 3. Install the build tools (once)
+
+The game is compiled on your computer, so it needs a C compiler and a few tools.
+
+| System | What to do |
+|---|---|
+| **macOS** | Open **Terminal** and run the two lines below. The first one opens an Apple installer: click *Install*. The second needs [Homebrew](https://brew.sh). |
+| **Windows** | Nothing: the kit fetches its own tools. |
+| **Linux** | Install `cmake`, `ninja`, `python3` (3.11 or newer) and `gcc`/`g++` (or `clang`) from your package manager. |
+
+```bash
+xcode-select --install
+```
+
+```bash
+brew install cmake ninja python
+```
+
+### 4. Start the game and let it build itself
+
+1. In the folder you unzipped, open **`Rayman`** (`Rayman.exe` on Windows).
+2. In the setup window, click **Browse Disc** and choose your `.cue` file. Leave the BIOS as it is.
+3. Click **Generate & rebuild…** and wait: **2 to 4 minutes** on an Apple Silicon Mac. The folder grows to about 1.3 GB.
+4. The launcher opens by itself. Click **Confirm BIOS and Disc**, then **▶ PLAY**.
+
+In the first menu of the game, **Cross** chooses the language (`X` on the keyboard); Start does nothing there.
+
+Your saves are the memory card files in the folder you unzipped: in **`saves`**, or in **`build-release/saves`** if you changed
+settings in the setup window. Keep a copy of them before you change version.
+
+> [!TIP]
+> **macOS says the app "cannot be opened" or "is damaged"?** The download is not signed by Apple. In Terminal, run this once
+> on the folder you unzipped (adjust the path), then open the game again:
+> ```bash
+> xattr -dr com.apple.quarantine ~/Documents/Rayman
+> ```
+
+## Controls
+
+The buttons of the original pad, on the keyboard:
+
+| Pad | Key | In the game |
+|:---:|:---:|---|
+| D-pad | Arrow keys | Move, crouch, climb |
+| Cross | `X` | Jump; choose in the menus |
+| Square | `Z` | Fist, once the fairy has given it |
+| Circle | `S` | Action |
+| Select | Right `Shift` | Go back in the menus |
+| Start | `Enter` | Pause |
+
+Every key can be changed in the launcher's **Controller** page.
+
+## Troubleshooting
+
+<details>
+<summary><b>The build does not accept my disc</b></summary>
+
+Only the European version, SLES-00049, is supported. Choose the `.cue` file, not a `.bin`, and keep all 51 `.bin` files in the
+same folder, with their names unchanged.
+</details>
+
+<details>
+<summary><b>"No module named 'tomllib'", or the setup stops at once</b></summary>
+
+Python is too old: it must be 3.11 or newer, and the one that comes with macOS is not. Install a newer one with
+`brew install python`, then open the game from a new Terminal window. `python3 --version` shows which one is used.
+</details>
+
+<details>
+<summary><b>The first menu does not answer</b></summary>
+
+Use **Cross** (`X` on the keyboard) to choose the language. Start does nothing in that menu.
+</details>
+
+<details>
+<summary><b>Still stuck?</b></summary>
+
+[Open an issue](https://github.com/BenGlut/RaymanRecomp/issues) with your system, the step where it stops and the last lines
+shown in the terminal.
+</details>
 
 ## Build from source
 
+The kit is the simple way to play. To work on the project, with the tools of step 3:
+
 ```bash
 git clone --recursive https://github.com/BenGlut/RaymanRecomp
+```
+
+```bash
 cd RaymanRecomp
+```
+
+```bash
 python3 psxrecomp/psxrecomp_cli.py generate --config game.toml --project-root . --disc "path/to/your disc.cue"
+```
+
+```bash
 python3 psxrecomp/psxrecomp_cli.py rebuild --config game.toml --project-root . --build-dir build-release --exe-basename Rayman
 ```
 
+## Framework
+
+The game's MIPS code is translated to C ahead of time by [psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp), then
+compiled for your computer. The launcher is [recomp-ui](https://github.com/RetroPortingToolKit/recomp-ui).
+[NOTES.md](NOTES.md) explains how the disc, the levels and the music work.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `game.toml`, `seeds/` | Configuration of the game and list of its functions |
+| `tools/` | Checks, the script that plays the game, measures |
+| `packaging/`, `scripts/` | How the kits are made |
+| `docs/` | The pictures of this page |
+| `psxrecomp/`, `recomp-ui/` | Framework submodules |
+| [`NOTES.md`](NOTES.md), [`ROADMAP.md`](ROADMAP.md) | How the game works; what was tested and what comes next |
+
 ## Another port of the same game
 
-[rayman-recomp](https://github.com/alexbeavs-ps1-ports/rayman-recomp) by Alexbeav was there first, and is made with psxrecomp too. Nothing was
-copied from it. The difference today: this one starts with the OpenBIOS of the kit, that one asks for a BIOS file of the console (SCPH-5552).
+[rayman-recomp](https://github.com/alexbeavs-ps1-ports/rayman-recomp) by Alexbeav was there first, and is made with psxrecomp
+too. Nothing was copied from it. The difference today: this one starts with the OpenBIOS of the kit, that one asks for a BIOS
+file of the console (SCPH-5552).
 
-## Thanks
+## Credits
 
-- [psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp), the translator and its runtime, and
-  [recomp-ui](https://github.com/RetroPortingToolKit/recomp-ui), the setup window.
-- [OpenBIOS](https://github.com/grumpycoders/pcsx-redux/tree/main/src/mips/openbios) of the PCSX-Redux project (MIT).
-- [rayman-ps1-decomp](https://github.com/rayman-decomp/rayman-ps1-decomp) (CC0): how the game works.
-- [rayman-ps1-modding](https://github.com/RayCarrot/rayman-ps1-modding) by RayCarrot (MIT): names and addresses of the European version.
+- **[psxrecomp and recomp-ui](https://github.com/RetroPortingToolKit)**: the recompiler, the runtime and the launcher.
+- **[OpenBIOS](https://github.com/grumpycoders/pcsx-redux/tree/main/src/mips/openbios)** of the PCSX-Redux project (MIT): the free PlayStation BIOS.
+- **[rayman-ps1-decomp](https://github.com/rayman-decomp/rayman-ps1-decomp)** (CC0): how the game works.
+- **[rayman-ps1-modding](https://github.com/RayCarrot/rayman-ps1-modding)** by RayCarrot (MIT): names and addresses of the European version.
 
-Unofficial fan project, not connected to Ubisoft. Licence: [LICENSE](LICENSE), PolyForm Noncommercial 1.0.0, for this project's own work only.
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE) for this project's own work. The submodules keep their own licenses.
+
+## Legal
+
+This is an unofficial fan project, not affiliated with or endorsed by Ubisoft. Names and pictures belong to their owners.
+No game data is distributed here: use a disc you own, and keep the built game for yourself.
+
+<!-- retcomm-readme-raid -->
+---
+
+<p align="center">
+  <sub><b>R.A.I.D. — Retro AI Development</b> · a Discord for AI-assisted retro reverse-engineering, decomp &amp; recomp</sub>
+</p>
+
+<p align="center">
+  <a href="https://discord.gg/Ad9BwSzctP"><img src=".github/raid-discord.png" alt="Join the Retro AI Development (R.A.I.D.) Discord" width="200"></a>
+</p>
+<!-- /retcomm-readme-raid -->
