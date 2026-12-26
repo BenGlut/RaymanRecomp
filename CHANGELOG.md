@@ -2,7 +2,7 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
-## 0.2.0 - not released
+## 0.2.0 (2026-12-26)
 
 HD pictures, made on your computer from your own disc: one switch in the launcher, "HD Textures (from your disc)", off by default. Two passes: the first
 rounds the outlines, the second is an AI that draws the picture 4 times larger. 5 minutes (Mac mini M4) to 7 minutes (MacBook Pro M1, with
