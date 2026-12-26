@@ -64,7 +64,8 @@ def scout():
             pilot.slot('load', 2)
             try: n = play(w); found.append((orbs() - before, -n, w))
             except Lost as e: why.append(str(e))
-        if not found: pilot.slot('load', 2); pilot.shot('lost'); raise SystemExit(f'FAILED: {name}: no way works: {why[:6]}')
+        if not found:                          # the film ends before this part
+            pilot.slot('load', 2); pilot.shot('lost'); print(f'{name}: NO WAY WORKS, the route stops here: {why[:8]}', flush=True); break
         found.sort(reverse=True); g, n, w = found[0]; pilot.slot('load', 2); play(w); best.append((name, w))
         print(f'{name}: {len(found)} of {len(ways)} ways work; +{g} orbs in {-n} pictures: {w}   feet {value("fx")},{value("fy")}', flush=True)
     return best
@@ -83,9 +84,10 @@ for name, w in route: print('ROUTE', name, '|', w)
 pilot.slot('load', 1); f0 = call('frame')['frame']; a = tap(); film = []
 try:
     for name, w in route: film_at = len(film); play(w); print(f'picture {film_at}: {name}, orbs {orbs()}', flush=True)
-except Lost as e: raise SystemExit(f'FAILED while filming: {e}')
+except Lost as e: print(f'LOST while filming, the pictures up to {film_at} are good: {e}', flush=True)
 keys, film = film, None; b = tap(); f1 = call('frame')['frame']; end = place(); n = len(keys); print(f'{n} pictures, guest frames {f0 + 1} to {f1}', end, flush=True)
 if f1 - f0 != n: raise SystemExit('FAILED: pictures and guest frames differ')
+open(OUT + '/pictures-done', 'w').write(f'{n}\n')
 dump(a, b, OUT + '/sound-same-run.wav')
 runs = []
 for k in keys:
@@ -95,7 +97,6 @@ pilot.slot('load', 1); g0 = call('frame')['frame']; a = tap()
 for k, c in runs: pilot.step(c, k)
 b = tap(); again = place(); same = again == end and call('frame')['frame'] - g0 == n; print('played again:', again, 'the same' if same else 'NOT THE SAME', flush=True)
 if same: dump(a, b, OUT + '/sound.wav')
-pilot.run('R?etat=3 is:sub=23 until:level=2:900: until:ingame=1:900: 100 is:level=2'); still('level-1-2')
 with open(OUT + '/buttons.txt', 'w') as f: f.write(''.join(f'{c} {k or "-"}\n' for k, c in runs))
 NAMES = dict(E='SELECT', S='START', U='UP', R='RIGHT', D='DOWN', L='LEFT', L2='L2', R2='R2', L1='L1', R1='R1', T='TRIANGLE', O='CIRCLE', X='CROSS', Q='SQUARE'); at = 0
 with open(OUT + '/input-script.txt', 'w') as f:      # the same buttons for the framework's own recorder (--input-script), from the same save state
@@ -111,3 +112,4 @@ sound: {'sound.wav, the same buttons played again at a stretch from the same sav
 sound samples: {a} to {b}
 ''')
 print('unknown dispatches:', call('dispatch_stats').get('miss_total'))
+pilot.run('R?etat=3 is:sub=23 until:level=2:900: until:ingame=1:900: 100 is:level=2'); still('level-1-2')      # last: it needs the whole route
