@@ -103,9 +103,10 @@ def play_buttons(keys):                      # the same buttons at a stretch
         n = 1
         while j + n < len(keys) and keys[j + n] == keys[j]: n += 1
         step(n, keys[j]); j += n
-def scene(before=None):                      # from power-on to the start of level 1-1, kept in slot 1; with the buttons of a take of 1-1, on to the start of level 1-2
+def scene(before=None):                      # from power-on to the start of level 1-1, kept in slot 1; with the buttons of a take of 1-1, on to the start of level 1-2; with "level:9", to 1-9 (the game is told to go there)
     connect(); run('@start'); run('@new_game'); run('until:ingame=1:3000:X is:world=1 is:level=1 is:track=3 200'); slot('save', 1); slot('load', 1)
-    if before: play_buttons(read_buttons(before)); run('R?etat=3 is:sub=23 until:level=2:900: until:ingame=1:900: 100 is:level=2'); slot('save', 1); slot('load', 1)
+    if before and before.startswith('level:'): run(before + ' 20 until:new_level=0:2400: until:ingame=1:2400: 100 is:' + before.replace(':', '=')); slot('save', 1); slot('load', 1)
+    elif before: play_buttons(read_buttons(before)); run('R?etat=3 is:sub=23 until:level=2:900: until:ingame=1:900: 100 is:level=2'); slot('save', 1); slot('load', 1)
 def big_shot(name):                         # the picture as the window shows it, with HD textures: needs a window (GAME_RES=960 or more), not --headless
     a = call('present_shot_seq')['seq']; r = call('present_shot', path=f'{W}/logs/shots/{name}.png')
     if not r.get('ok'): sys.exit(f'FAILED: {r}')

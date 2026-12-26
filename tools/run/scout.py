@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""scout.py <folder> <buttons of level 1-1> <pictures>: find a way through the start of level 1-2, without a hit, as long as <pictures>. Each step tries runs and
+"""scout.py <folder> <buttons of level 1-1, or level:9> <pictures>: find a way through the start of level 1-2 (or of 1-9), without a hit, as long as <pictures>. Each step tries runs and
 jumps to the right from a save state and keeps the one that goes furthest; a step with no way goes back. Writes buttons.txt for film_hd.py. Through run.sh, PSX_X_DEBUG_PAUSE=1."""
 import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -8,12 +8,12 @@ from dbg import call
 from pilot import value, ram
 OUT = os.path.abspath(sys.argv[1]); os.makedirs(OUT, exist_ok=True); goal = int(sys.argv[3]); T0 = time.time()
 class Lost(Exception): pass
-pilot.scene(sys.argv[2]); pilot.log(True); hp, lives = value('hp'), value('lives'); orbs = lambda: ram(0x801E4236, 1)
+pilot.scene(sys.argv[2]); pilot.log(True); hp, lives, level = value('hp'), value('lives'), value('level'); orbs = lambda: ram(0x801E4236, 1)
 def way(w):
     kind, wait, up = w; keys = []
     def go(k):
         pilot.step(1, k); keys.append(k)
-        if value('hp') < hp or value('lives') < lives or value('ingame') != 1 or value('level') != 2: raise Lost('hurt')
+        if value('hp') < hp or value('lives') < lives or value('ingame') != 1 or value('level') != level: raise Lost('hurt')
     for _ in range(wait): go(kind)
     if up:
         for i in range(200):

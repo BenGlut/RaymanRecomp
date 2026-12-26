@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """film_hd.py <folder> <buttons.txt> [first picture] [pictures]: the buttons of a take of film.py played again from power-on, and every picture kept as the window
-shows it (f0000.png and up). FILM_BEFORE=<buttons of level 1-1>: the take is of level 1-2 (scout.py). Run it twice through run.sh with PSX_X_DEBUG_PAUSE=1 and GAME_RES=4x, once with GAME_HD=<pack>: same buttons, same guest frames.
+shows it (f0000.png and up). FILM_BEFORE=<buttons of level 1-1>: the take is of level 1-2 (scout.py); FILM_BEFORE=level:9: of 1-9. Run it twice through run.sh with PSX_X_DEBUG_PAUSE=1 and GAME_RES=4x, once with GAME_HD=<pack>: same buttons, same guest frames.
 places.txt has the guest frame and where Rayman is at each picture: the two files must be equal (cmp). sound.wav is the game's sound of the same pictures."""
 import os, struct, sys, time, zlib
 from concurrent.futures import ThreadPoolExecutor
