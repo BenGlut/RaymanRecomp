@@ -30,10 +30,42 @@ menuEtape 0x801FAE58 (1 or 2 = title menus), PS1_Ingame 0x801CE38D, num_world 0x
 PS1_CurrentVideoState 0x801CEAC0, PS1_GlobalTimer 0x801D6FD0, PS1_Music_track 0x801D6FA0, PS1_Music_Ready_data 0x801FC710 (reports counted),
 PS1_Music_Complete_data 0x801FAB80, PS1_CurTrack 0x801FC6E0, ray 0x801F8E50, xmap 0x801FB170, ymap 0x801FB178, in_pause 0x801CE38C.
 
-## HD pictures: what makes it hard
-Pictures go to video memory as large sheets, as they are on the disc. One sheet mixes many 8-bit sprites, each with its own colour table
-(tables at x 768, y 490 to 495; backgrounds from y 503 up). A tool must read each sprite's table from the game's descriptors, and enlarge a tile
-with its neighbours from the map, or seams show. Tile colour tables change with the zone.
+## HD pictures (`tools/assets/`, study of 2026-12-26)
+- The game copies whole sheets to video memory as they are in its files: `RAY.XXX` (common), `<world>.XXX` (tiles), `<world>NN.XXX` (level), and outside the
+  levels `INI.XXX` (the big Rayman of the first screens) and `LET2.IMG` (the big letters of the menus, the map and the messages). 164 different sheets.
+  `rayman_gfx.py` repeats those copies (`load_img`, `Calcul_vram`, `PS1_LoadTileSet` of the decompilation).
+- `LoadImage` of Sony's library sends 511 rows when 512 are asked for. The sheet with Rayman, the orbs and the counters is one of those: with 512 rows its
+  signature was never recognised and he stayed original.
+- `LET2.IMG` goes to page 6, row 226 in the European program (0x8013E890); the decompilation has another version of the game and says page 7, row 80.
+- One sheet mixes sprites of 256 and of 16 colours, each with its own table, so each sprite is enlarged alone: 12079 different drawings. They are found by
+  their 20-byte descriptor (table at x 768, rows 490 to 495). Tables of the tiles: rows 504 and up. All 54074 descriptors of the 81 levels are inside a sheet.
+- Letters have 16 colours. The table in their descriptor is not used: `display_text` takes one of the 16 colours of row 492.
+- Small effects (splashes, bubbles, butterflies, leaves) have 16 colours too: part 1 to 15 of row 491, which each world replaces. All of them were missed
+  at first, because the reader wanted x 768 exactly. The running game showed it (`dump:1` of `pilot.py`, counted by `hd_seen.py`).
+- The first block of a level file has 16 descriptors, 20 bytes each from offset 64: what moves in front of the backdrop. Their colours are in the
+  backdrop's file (`IMA/FND`, second block; table n goes to row 503 - n), and the program says which file a level has (0x801C35C8, one number a level, 30 a
+  world; files at 0x801C5E8C, 36 bytes each). Only backdrops of kind 6 and up (byte 7 of the first block) use them; seven files of other kinds have an
+  older form that the game never reads. Seen in video memory in Jungle 1 and 10, Music 7, Image 1 and Cave 8.
+- Tiles (16 x 16) stand side by side on the map, not in the sheet. Each one is enlarged among the neighbours it has most often on the maps of its world.
+  Half of the joints on the maps are between tiles that were enlarged beside other neighbours, so a line could show where the disc has none. All joints of a world
+  are therefore put in agreement: both sides of a border move to each other, by how often they meet, fading out over 16 dots; a step that the disc has stays.
+  Joints that are smooth on the disc (step under 2 levels of 255) and showed a line of more than 2: Jungle 16 of 325 before, 0 after; Music 54 of 586 before,
+  14 after. Joints with a step under 6 on the disc: 251 of 1027 before, 71 after; Music 180 of 1039, 56 after. A few thin lines are left where a tile has many neighbours.
+- The outline of a tile follows all its uses on the maps: a dot goes only when nine uses in ten want it away. Before that, small holes showed between two tiles.
+- The backgrounds (`IMA/FND`) and the full-screen pictures (`*.R16`, `PRE.XXX`, `VAC.XXX`) are no textures: the game writes the first in blocks of 64 dots, 16 bit, into the picture on screen, at every frame. The texture packs of
+  psxrecomp do not reach them, so they stay as they are. In the first level, 15312 blocks were sent with only 28 different contents: it scrolls by moving whole blocks.
+- Counted in the running game (macOS, start, menus, map, first level, in English): 52 pairs of sheet and colours drawn, 52 with an HD picture. Of 299120 textured
+  draws 14216 have none: all of them are full-screen pictures of 16 bits that the game cuts into cells between two screens. In the level itself every draw has one.
+  French: 30 pairs of 30. German: 33 of 33 (language menu, map, first level, pause).
+- The whole pack: 1001 pictures, 462 MB, made in 345 s on the Mac mini (M4, 3 jobs, 1.3 GB of memory). The framework loads up to 512 MB before the game starts:
+  740 pictures here; the other 261 load when they are first drawn. In a run through three levels 168 draws of 523874 had a picture but showed the original, most likely while it was loading.
+- The launcher needs `PSX_LAUNCHER_MOD_COMMIT_WORKER_SAFE` (CMakeLists.txt) to make the pack. Without it the switch goes on, nothing is made, and the game starts
+  without HD and without a word. Tried in a hidden launcher on the Mac mini: a click on the switch makes the 1001 pictures in 203 s with a progress bar, the same files
+  as the command line; PLAY then shows them. The AI program was in its cache already: its download from the launcher was not tried.
+- Speed with the whole pack, 4x, hidden window, 4 minutes of random play in level 1-1 on the Mac mini: 49.75 pictures a second, slowest half minute 49.74, 0 sound gaps;
+  without it 49.75 and 49.72. Memory at the end: 2.1 GB with the pack, 0.8 GB without (both with the debug server).
+- Every colour of the game has bit 15 set. The smoothed outline adds dots over texels that are empty on the disc; their transparency is 127, by which the
+  framework knows that they are see-through where the drawing is. With 255 they would be solid on a see-through drawing.
 
 ## Other projects
 - https://github.com/alexbeavs-ps1-ports/rayman-recomp (v0.1.2, 2026-12-21): psxrecomp, THIS disc, Windows, Linux, Mac. PolyForm Noncommercial 1.0.0:
