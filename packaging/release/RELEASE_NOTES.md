@@ -1,6 +1,9 @@
 Rayman (Europe, SLES-00049) as a native program, now with **HD pictures made on your computer from your own disc**. Still early work: only its beginning was played.
 
-**New in 0.2.0: HD Textures (from your disc)**, one switch in the launcher (MODS), off by default. Turn it on: the pictures are made once, with a progress bar, then press
+**New in 0.2.1: corrections for HD Textures.** The ground keeps its HD pictures in the later levels of a world, rain and snow have theirs, and the graphics card keeps less in memory.
+The HD pictures are made again, once.
+
+**HD Textures (from your disc)**, one switch in the launcher (MODS), off by default. Turn it on: the pictures are made once, with a progress bar, then press
 PLAY. The first pass rounds the outlines; the second is an AI (Real-ESRGAN, about 50 MB, downloaded once from its own page) that draws every picture 4 times larger.
 It took 7 minutes on a MacBook Pro M1 with that download, 5 minutes on a Mac mini M4 that had it already, and 460 MB. No picture of the game is in the kit.
 
@@ -21,7 +24,7 @@ picture, sound or BIOS of Sony is in it.
 
 Known issues with HD on:
 - Memory grows as you visit levels: about 2.2 GB in the first levels, up to **4.5 GB** in a long session (Mac mini M4, five of the six worlds). With HD off: 0.8 GB, measured in the first level.
-- In 15 of the 76 levels a script went through, many pictures stayed original with HD on. We are looking for the reason.
+- In 0.2.0 many pictures stayed original in 15 of the 76 levels a script went through. The two causes are corrected in 0.2.1: ground tiles that the framework forgot, and rain and snow.
 - Heavy work beside the game (a large build, for example) can cause short sound gaps: 20 in the last 8 minutes of one test, the longest a quarter of a second.
 - 740 of the 1001 pictures are loaded before the game starts. The other 261 are loaded when they are first needed: the original may show for a moment.
 - The far backdrops and the full-screen pictures (loading screens, transitions) stay original: the game does not draw them as textures.

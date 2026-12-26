@@ -2,6 +2,18 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
+## 0.2.1 (2026-12-26)
+
+Corrections for HD Textures. With HD off, nothing changes.
+
+- From about the tenth level of a world on, large parts of the ground stayed original. The game loads its ground tiles once for a world, saves a part of the
+  video memory between the levels and puts it back in one block; the framework had then forgotten the tiles. It now remembers four times more.
+- Rain and snow are in the pack. The game's program draws these nine small pictures itself, they are in no file of the disc.
+- Less memory: the graphics card keeps 512 MiB of pictures at most, in place of 2048.
+- Places that the game never shows are empty in the pictures, so more of them are loaded before the game starts.
+
+The pack that 0.2.0 made is made again, once, at the next start with HD on: the same 5 to 7 minutes.
+
 ## 0.2.0 (2026-12-26)
 
 HD pictures, made on your computer from your own disc: one switch in the launcher, "HD Textures (from your disc)", off by default. Two passes: the first

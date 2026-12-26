@@ -1,6 +1,6 @@
 # Roadmap
 
-State on 2026-12-26: version 0.1.0 is released. A script played it; no person has yet.
+State on 2026-12-26: version 0.2.0 is released, 0.2.1 corrects its HD pictures. A script played it; no person has yet.
 
 ## Proven, with where and how
 

@@ -73,6 +73,11 @@ PS1_Music_Complete_data 0x801FAB80, PS1_CurTrack 0x801FC6E0, ray 0x801F8E50, xma
   without it 49.75 and 49.72. Memory at the end: 2.1 GB with the pack, 0.8 GB without (both with the debug server).
 - The same from the 0.2.0 kit, 30 minutes on the real sound device with the volume at zero: 49.75, slowest half minute 49.71, 0 gaps; memory 2.0 GB at the start,
   2.2 GB at the end, 2.3 GB at most. `vmmap` stops the game for 0.6 to 1.1 s and makes a gap of its own: `soak.py` runs it before and after the count, never inside.
+- Tiles that lost their HD pictures (0.2.0, from about the tenth level of a world on): the game saves 320 x 256 words of video memory at (704,0) (`0x801A4668`) and puts them back in
+  one block, which has no picture of its own. The framework looks for the sheets it knows inside; its list held one video memory, and the tiles, loaded once for a world, fell out.
+  The list played again over the 81 levels: one memory forgets tiles in 30 levels, 1.75 in none; the framework commit ce5a9dee holds four.
+- Rain and snow are in no file: the program writes nine drawings of 8 x 8 dots on its stack (`0x801446DC`) and sends them to (320,0). `rayman_gfx.drops` runs those instructions
+  from the player's disc; the result is the same as the video memory read in five places of the game.
 - Every colour of the game has bit 15 set. The smoothed outline adds dots over texels that are empty on the disc; their transparency is 127, by which the
   framework knows that they are see-through where the drawing is. With 255 they would be solid on a see-through drawing.
 
