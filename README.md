@@ -33,6 +33,10 @@
 |:---:|:---:|:---:|:---:|
 | **No BIOS to find** | **Original speed** | **Music from your disc** | **3 languages** |
 
+**Languages in the game:** 🇬🇧 English · 🇫🇷 French · 🇩🇪 German
+
+**The disc you need:** `Rayman (Europe) (En,Fr,De)`, reference SLES-00049. The reference is printed on the disc and on its box.
+
 </div>
 
 <p align="center">
