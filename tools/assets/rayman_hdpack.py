@@ -14,7 +14,7 @@ A tile is enlarged with the neighbours it has most often on the maps of its worl
 import collections, functools, os, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rayman_gfx as g, dualpass as d
-VERSION = 3      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 4      # raise it when the pictures change: the launcher then makes the pack again
 
 def surroundings(maps, empty=lambda t: not t):
     """for each tile number, the 3 x 3 square of the maps that shows its most usual neighbours, and how often it has each square. A neighbour without
@@ -102,9 +102,14 @@ def tile_outline(a):
     return None if all(own) and all(out) else [out[i:i + 64] for i in range(0, 4096, 64)]
 
 # A tile has many neighbours on the maps, and was enlarged beside its most usual ones only: half of the joints of a map are between two pictures
-# that do not know each other, and show a line. So both sides of a border move to each other, by the average that all their joints ask for.
+# that do not know each other, and show a line. So both sides of a border move until the step over it is the one that the disc's colours ask for,
+# the best for all the joints of the border, by how often the maps show them.
 SIDES = [range(0, 256, 16), range(15, 256, 16), range(0, 16), range(240, 256)]       # the texels at the left, right, top and bottom border
 FADE = 16        # a correction ends after so many pixels
+SOFT = 24, 48    # a step of the disc up to the first is shading, from the second on a real edge of the drawing, which stays as it is
+def share(v):
+    """how much of a step between two texels of the disc shows between the two dots that meet there: measured inside the AI's pictures of 2315 tiles"""
+    return v * min(.6, .25 + abs(v) * .0045)
 def border(rows, s):
     """the average colour of the 16 texels at a border of a picture of 64 x 64"""
     line = [rows[y][:4] if s == 0 else rows[y][-4:] for y in range(64)] if s < 2 else [rows[0 if s == 2 else 63][x:x + 4] for x in range(0, 256, 4)]
@@ -113,25 +118,36 @@ def border(rows, s):
         q = [p for p in line[i:i + 4] if p[3]]; out.append(tuple(sum(p[k] for p in q) / len(q) for k in range(3)) if q else None)
     return out
 
+def along(a, b, both):
+    """the steps from a to b, the mean of five texels along the border; None where one of the two is not drawn"""
+    v = [tuple(x - y for x, y in zip(p, q)) if k else None for p, q, k in zip(a, b, both)]; out = []
+    for i in range(16):
+        q = [p for p in v[max(0, i - 2):i + 3] if p]; out.append(tuple(sum(p[c] for p in q) / len(q) for c in range(3)) if q else None)
+    return out
+
 def agree(job):
     """how much every border must change: {(tile, side): 16 colours}. job: joins, the colours of the originals, the borders of the pictures"""
-    joins, own, now = job; near = collections.defaultdict(list); uses = collections.Counter()
+    joins, own, now = job; near = collections.defaultdict(list); uses = collections.Counter(); disc = {}
     for (a, b, way), n in joins.items():
-        i, j = (a, 1 + 2 * way), (b, 2 * way); uses[i] += n; uses[j] += n; w = []
-        for p, q, e, f in zip(SIDES[i[1]], SIDES[j[1]], now[i], now[j]):       # where the original has a step of two colour levels, the picture keeps it
-            p, q = own[a][p], own[b][q]; w.append(n * max(0, 1 - sum(abs(x - y) for x, y in zip(d.c16(p), d.c16(q))) / 48) if p and q and e and f else 0)
-        if any(w): near[i].append((j, w)); near[j].append((i, w))
-    nil = (0., 0., 0.); off = {z: [nil] * 16 for z in near}
+        i, j = (a, 1 + 2 * way), (b, 2 * way)
+        for z in (i, j):
+            if z not in disc: disc[z] = [d.c16(own[z[0]][p])[:3] if own[z[0]][p] else None for p in SIDES[z[1]]]
+        both = [all(v) for v in zip(now[i], now[j], disc[i], disc[j])]
+        if not any(both): continue
+        uses[i] += n; uses[j] += n; ask = []
+        for p, q in zip(along(now[i], now[j], both), along(disc[i], disc[j], both)):
+            w = q and n * max(0, min(1, (SOFT[1] - max(map(abs, q))) / (SOFT[1] - SOFT[0]))); ask.append((w, tuple(share(y) - x for x, y in zip(p, q))) if w else None)
+        if any(ask): near[i].append((j, ask)); near[j].append((i, [v and (v[0], tuple(-x for x in v[1])) for v in ask]))
+    off = {z: [(0., 0., 0.)] * 16 for z in near}
     for _ in range(20):
         new = {}
         for z, v in near.items():
-            e = now[z]; o = []
+            o = []
             for i in range(16):
-                t = .1 * uses[z]; r = g_ = b = 0; x, y, c = e[i] or nil
-                for u, w in v:
-                    k = w[i]
-                    if k: t += k; p = now[u][i]; q = off[u][i]; r += k * (p[0] + q[0] - x); g_ += k * (p[1] + q[1] - y); b += k * (p[2] + q[2] - c)
-                p = off[z][i]; o.append(tuple(max(-16., min(16., (m + n / t) / 2)) for m, n in zip(p, (r, g_, b))))
+                t = .1 * uses[z]; r = g_ = b = 0
+                for u, ask in v:
+                    if ask[i]: k, p = ask[i]; q = off[u][i]; t += k; r += k * (q[0] + p[0]); g_ += k * (q[1] + p[1]); b += k * (q[2] + p[2])
+                p = off[z][i]; o.append(tuple(max(-32., min(32., (m + n / t) / 2)) for m, n in zip(p, (r, g_, b))))
             new[z] = o
         off = new
     return off

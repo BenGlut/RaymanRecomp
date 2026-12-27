@@ -48,9 +48,12 @@ PS1_Music_Complete_data 0x801FAB80, PS1_CurTrack 0x801FC6E0, ray 0x801F8E50, xma
   older form that the game never reads. Seen in video memory in Jungle 1 and 10, Music 7, Image 1 and Cave 8.
 - Tiles (16 x 16) stand side by side on the map, not in the sheet. Each one is enlarged among the neighbours it has most often on the maps of its world.
   Half of the joints on the maps are between tiles that were enlarged beside other neighbours, so a line could show where the disc has none. All joints of a world
-  are therefore put in agreement: both sides of a border move to each other, by how often they meet, fading out over 16 dots; a step that the disc has stays.
-  Joints that are smooth on the disc (step under 2 levels of 255) and showed a line of more than 2: Jungle 16 of 325 before, 0 after; Music 54 of 586 before,
-  14 after. Joints with a step under 6 on the disc: 251 of 1027 before, 71 after; Music 180 of 1039, 56 after. A few thin lines are left where a tile has many neighbours.
+  are therefore put in agreement: both sides of a border move, fading out over 16 dots, until the step over it is the one that the disc asks for, the best for
+  all its neighbours, by how often they meet. What the disc asks for was measured inside the AI's pictures of 2315 tiles: between the two dots that meet
+  there, a step between two texels shows a quarter of itself when it is small and half when it is 55 levels of 255. A step of 48 or more is a real edge and stays as it is.
+  Steps are means of five texels along the border, so a textured ground counts too; up to 0.2.2 only borders that were smooth texel by texel did, and the grass
+  of level 1-9 kept a line. Of the 18373 joints with a step under 20 on the disc, by use: 12.6 % off by more than 2 levels with 0.2.2, 5.1 % now; by more than 4: 3.0 % and 0.9 %.
+  What is left is mostly a drawing that does not go on from one tile to the other: no colour can mend that.
 - The outline of a tile follows all its uses on the maps: a dot goes only when nine uses in ten want it away. Before that, small holes showed between two tiles.
 - The backgrounds (`IMA/FND`) and the full-screen pictures (`*.R16`, `PRE.XXX`, `VAC.XXX`) are no textures: the game writes the first in blocks of 64 dots, 16 bit, into the picture on screen, at every frame. The texture packs of
   psxrecomp do not reach them, so they stay as they are. In the first level, 15312 blocks were sent with only 28 different contents: it scrolls by moving whole blocks.

@@ -2,6 +2,11 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
+## Next version
+
+- HD: fewer thin lines between two ground tiles. The step of colour over a joint now follows the one that the disc has, for textured ground too.
+  Among the joints that are soft on the disc, those that are off by more than 2 levels of 255 go from 12.6 % to 5.1 %. The HD pack is made again, once.
+
 ## 0.2.2 (2026-12-27)
 
 - "Playable Replays" is off until you turn it on in Mods. Until 0.2.1 the game wrote a file in `saves/replays` at each normal exit; those files may be deleted.
