@@ -8,7 +8,7 @@
 #  soak: press PLAY, then 30 minutes at normal speed (tools/run/soak.py). full30: setup, then soak, for a machine where nothing else runs.
 #    SOAK_REAL=1: on the real sound device with the program's volume at zero, after one minute on the test device that proves the silence.
 #  hdlook: the page MODS with "HD Textures (from your disc)" chosen: a picture to read the places of its options.
-#  hd: click its switch, wait for the pack, PLAY, a picture of the first level and what the game took from the pack. OPTION_CLICK="x,y" is clicked before (pass 2 on or off).
+#  hd: click its switch, wait for the pack, PLAY in the same launcher (rule C49), then start again, PLAY, a picture of the first level and what the game took from the pack. OPTION_CLICK="x,y" is clicked before (pass 2 on or off).
 #    HD_CLICK="x,y": where the switch is (default 65,586). The AI program is kept for the whole computer in
 #    ~/.cache/psxrecomp/imports: XDG_CACHE_HOME=<empty folder> makes pass 2 download it again, as for a new player.
 #  count: with HD on, the draws that found an HD picture, scene by scene, in the three languages and in the first level of each world: docs/hd-coverage.json.
@@ -32,14 +32,19 @@ setup) [ -e "$K" ] && { echo "$K exists"; exit 2; }; mkdir -p "$K" && unzip -q "
   [ -z "$SETUP_CLICK" ] && { wait $R; R=""; tail -3 "$L/setup.log" | cut -c1-200; exit 0; }
   for _ in $(seq 240); do sleep 5; grep -q "game config .*build-release" "$L/setup.log" && break; kill -0 $R 2>/dev/null || break; done; sleep 10
   grep -q "game config .*build-release" "$L/setup.log" && echo "built, and the game's window opened by itself: $(( $(date +%s) - T )) s" || { echo "FAILED: the game's window did not open"; tail -8 "$L/setup.log" | cut -c1-300; exit 1; }
-  head -1 "$L/setup.log"; find . -maxdepth 2 -name settings.toml -exec grep -H "^volume\|^dir" {} \;; echo "tools beside the game: $(ls build-release/overlay_toolchain | wc -l)"; ls -la build-release/Rayman; du -sh .;;
+  head -1 "$L/setup.log"; find . -maxdepth 2 -name settings.toml -exec grep -H "^volume\|^dir" {} \;; echo "tools beside the game: $(ls build-release/overlay_toolchain | wc -l)"; ls -la build-release/Rayman; echo "files under mods: $(find build-release/mods | wc -l | tr -d " ")"; du -sh .
+  grep -q "PSX_DIAGNOSTIC_RINGS:INTERNAL=OFF" build-release/CMakeCache.txt && echo "no diagnostic recorders" || { echo "FAILED: the engine's diagnostic recorders are on"; exit 1; };;
 settings) ( cd "$B" && LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:60;view:settings;wait:60;shot:$L/set1.png;${SETTING_CLICK:+click:$SETTING_CLICK;wait:60;shot:$L/set2.png;}quit" ./Rayman --disc "$CUE" > "$L/settings.log" 2>&1 ); grep -H "^volume\|^dir" "$K/settings.toml" "$B/settings.toml" 2>&1;;
 play) play first "@start @new_game @level1"; find "$K" -name "card1.mcd" -exec ls -la {} \;; play again "@start @load_game"; find "$K" -name "card1.mcd" -exec ls -la {} \;;;
 hdlook) ( cd "$B" && LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:60;view:mods;wait:60;click:190,586;wait:60;shot:$L/hdlook.png;quit" ./Rayman --disc "$CUE" > "$L/hdlook.log" 2>&1 );;
 hd) P="$B/mods/texture-packs/SLES-00049-dualpass"; AI="${XDG_CACHE_HOME:-$HOME/.cache}/psxrecomp/imports/rayman-hd"; echo "before: $(cat "$P/status.txt" 2>/dev/null || echo no pack); AI cache: $(ls "$AI" 2>/dev/null | tr '\n' ' ')"; T=$(date +%s)
   on() { grep -A3 '^\[\[feature' "$B/mods/state.toml" 2>/dev/null | grep -A2 'rayman.hd-textures' | grep -q 'enabled = true'; }
   S="wait:60;view:mods;wait:60;click:190,586;wait:60;${OPTION_CLICK:+click:$OPTION_CLICK;wait:60;}"; on || S="${S}click:${HD_CLICK:-65,586};"
-  ( cd "$B" && LNG_TEST_HIDDEN=1 LNG_SCRIPT="${S}wait:90;shot:$L/hd0.png;wait:510;shot:$L/hd1.png;wait-ready;wait:60;shot:$L/hd2.png;quit" ./Rayman --disc "$CUE" > "$L/hd.log" 2>&1 ); echo "launcher: exit $?, $(( $(date +%s) - T )) s"
+  port && { echo "port 4374 is in use"; exit 1; }
+  ( cd "$B" && PSX_DEBUG_SERVER=1 PSX_X_DEBUG_PAUSE=1 PSX_X_INPUT_INJECT_FULL=1 LNG_TEST_HIDDEN=1 LNG_SCRIPT="${S}wait:90;shot:$L/hd0.png;wait:510;shot:$L/hd1.png;wait-ready;wait:60;shot:$L/hd2.png;play" exec ./Rayman --hidden-window --debug-port 4374 --disc "$CUE" ) > "$L/hd.log" 2>&1 & R=$!
+  for _ in $(seq 7200); do port && break; kill -0 $R 2>/dev/null || break; sleep 0.5; done; port || { echo "FAILED: PLAY did not start the game in the launcher that made the pack"; tail -5 "$L/hd.log" | cut -c1-300; exit 1; }
+  echo "pack made and PLAY in the same launcher: $(( $(date +%s) - T )) s; files under mods: $(find "$B/mods" | wc -l | tr -d ' ')"
+  "$PY" tools/run/pilot.py "@start @new_game until:ingame=1:3000:X 200"; c=$?; kill $R 2>/dev/null; wait $R 2>/dev/null; R=""; echo "first game after the pack: exit $c"; [ $c = 0 ] || exit 1
   on || { echo "FAILED: the switch is not on"; exit 1; }; [ -f "$P/status.txt" ] || { echo "FAILED: no pack was made"; tail -5 "$L/hd.log" | cut -c1-300; exit 1; }
   echo "after: $(cat "$P/status.txt"); $(ls "$P/rayman-texture-replacements" | wc -l) files, $(du -sh "$P" | cut -f1); AI cache: $(ls "$AI" 2>/dev/null | tr '\n' ' ')"; play hdplay "@start @new_game until:ingame=1:3000:X 200 !!hd dump:0"; cp logs/shots/hd.png "$L/hd-level.png"; grep "preloaded" "$L/hdplay.log" | cut -c1-200;;
 count) plan() { sed -e 's/#.*//' "tools/run/plans/$1.txt" | tr '\n' ' '; }; C=0

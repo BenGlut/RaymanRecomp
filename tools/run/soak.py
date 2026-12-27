@@ -27,9 +27,9 @@ MOVES = [('R', 1.2, 6), ('R+X', .5, 6), ('L', .6, 2), ('L+X', .4, 2), ('X', .3, 
 def memory(name):                       # what macOS counts, by region; it stops the game for a moment, so never inside the measure
     t = subprocess.run(['vmmap', '-summary', pid], capture_output=True, text=True).stdout; open(f'logs/memory-{name}.txt', 'w').write(t)
     print(f'memory, {name}:', *[' '.join(l.split()) for l in t.splitlines() if l.startswith(('Physical footprint', '__DATA ', 'MALLOC_', 'IOKit', 'IOAccelerator', 'TOTAL '))], sep='\n   ', flush=True)
-memory('start'); time.sleep(5)      # vmmap froze the game (0.8 s on a Mac mini M4): the sound fills again before the count starts
+cpu = lambda: sum(float(x) * 60 ** i for i, x in enumerate(reversed(subprocess.check_output(['ps', '-o', 'time=', '-p', pid], text=True).strip().split(':')))); memory('start'); time.sleep(5)      # vmmap froze the game (0.8 s on a Mac mini M4): the sound fills again before the count starts
 waiting = lambda: (lambda r: r.get('matched_draws', 0) - r.get('applied_draws', 0))(call('hd_textures')); h1 = waiting()      # draws whose HD picture was not loaded yet
-t0 = last = time.time(); f0 = f1 = call('frame')['frame']; s0 = s1 = sound(); interp = lambda: {k: v for k, v in call('dirty_ram_stats').items() if isinstance(v, int) and k != 'id'}; print('interpreter at the start:', interp()); bad = []; n = 0; slow = 99; seen = {}
+c0 = cpu(); t0 = last = time.time(); f0 = f1 = call('frame')['frame']; s0 = s1 = sound(); interp = lambda: {k: v for k, v in call('dirty_ram_stats').items() if isinstance(v, int) and k != 'id'}; print('interpreter at the start:', interp()); bad = []; n = 0; slow = 99; seen = {}
 while time.time() - t0 < float(sys.argv[1]) * 60:
     if value('ingame') == 1:
         keys, sec, _ = random.choices(MOVES, [m[2] for m in MOVES])[0]; press(keys, sec * random.uniform(.6, 1.6), .1)
@@ -45,7 +45,7 @@ while time.time() - t0 < float(sys.argv[1]) * 60:
     if d['miss_total']: bad.append('unknown code')
     if n % 4 == 0: shot(f'soak-{n // 4:02d}')
     last, f1, s1, h1 = now, f, s, h
-d = time.time() - t0; print(f'{d / 60:.1f} minutes, {(call("frame")["frame"] - f0) / d:.2f} pictures a second, slowest half minute {slow:.2f}, places {seen}')
+d = time.time() - t0; print(f'{d / 60:.1f} minutes, {(call("frame")["frame"] - f0) / d:.2f} pictures a second, slowest half minute {slow:.2f}, processor {(cpu() - c0) / d * 100:.0f} % of one core, places {seen}')
 print('interpreter at the end:', interp()); print('calls of translated code:', call('dispatch_stats'))
 memory('end'); print('HD:', {k: v for k, v in call('hd_textures').items() if k in ('replacement_count', 'draw_queries', 'matched_draws', 'applied_draws')})
 sys.exit('FAILED: ' + '; '.join(bad[:10]) if bad else 0)

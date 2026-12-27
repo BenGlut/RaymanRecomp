@@ -5,6 +5,8 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 ## 0.2.2 - not released
 
 - "Playable Replays" is off until you turn it on in Mods. Until 0.2.1 the game wrote a file in `saves/replays` at each normal exit; those files may be deleted.
+- The program is built without the framework's diagnostic recorders. Until 0.2.1 one of them read the whole video memory back at each picture, and together they
+  took more and more memory while the game ran.
 - HD: the rain keeps the light line in the middle of each drop; it looked like small dots. Other thin slanting lines that fade gain from the same rule.
 - The HD pack is made by the tool that all our games share. A run that is stopped keeps what the AI has finished: the next one goes on from there.
 
