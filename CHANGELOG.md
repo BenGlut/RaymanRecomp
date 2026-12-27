@@ -7,6 +7,7 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 - "Playable Replays" is off until you turn it on in Mods. Until 0.2.1 the game wrote a file in `saves/replays` at each normal exit; those files may be deleted.
 - Less memory: the program is built without the framework's diagnostic recorders. First level, HD on, 4x, after 10 minutes on a Mac mini M4: 1.5 GB in place of 2.0. HD off, 4 minutes: 0.3 GB in place of 0.8.
   The speed was full before and is full now, with the same work for the processor.
+- A new kit unzipped over an older one now updates the game: the setup window opens and says so. Until 0.2.1 the old game started again, without a word.
 - HD: the rain keeps the light line in the middle of each drop; it looked like small dots (seen in level 1-9, the same pictures before and after). Other thin slanting lines that fade gain from the same rule.
 - The HD pack is made by the tool that all our games share. A run that is stopped keeps what the AI has finished: the next one goes on from there.
 
