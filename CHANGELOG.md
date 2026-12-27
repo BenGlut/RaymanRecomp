@@ -2,6 +2,11 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
+## 0.2.2 - not released
+
+- "Playable Replays" is off until you turn it on in Mods. Until 0.2.1 the game wrote a file in `saves/replays` at each normal exit; those files may be deleted.
+- The HD pack is made by the tool that all our games share. Its pictures are the same, so a pack made by 0.2.1 stays.
+
 ## 0.2.1 (2026-12-26)
 
 Corrections for HD Textures. With HD off, nothing changes.
