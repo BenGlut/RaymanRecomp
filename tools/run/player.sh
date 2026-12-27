@@ -21,6 +21,8 @@ export SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy PSX_VSYNC=0
 [ "$WAKE_SCREEN" = 1 ] && command -v caffeinate >/dev/null && { caffeinate -u -t 5; caffeinate -d -i -w $$ & }
 export LNG_FORCE_USABLE_BOUNDS=1920x1200      # the launcher opens at its normal 1100 x 880 on a small or turned screen too: the places of the clicks hold
 R=""; trap '[ -n "$R" ] && kill $R 2>/dev/null' EXIT
+recorders() { # <program>: fails when the engine's diagnostic recorders are in it. The installed copy has no CMakeCache.txt to read, so the program says it: its own data are 113 MB without them, 693 MB with them
+  local n; n=$(size -m "$1" | awk '/Segment __DATA:/{print $3}'); [ -n "$n" ] && [ "$n" -lt 300000000 ] && echo "no diagnostic recorders: the program's own data are $((n / 1000000)) MB" || { echo "FAILED: the engine's diagnostic recorders are on (data: $n bytes)"; exit 1; }; }
 port() { lsof -nP -iTCP:4374 -sTCP:LISTEN >/dev/null 2>&1; }
 # The option --hidden-window skips the launcher, and LNG_SCRIPT is then ignored without a word: PSX_HIDDEN_WINDOW=1 hides the game and lets the launcher run (rule C57).
 pressed() { # <log>: the launcher ran, its PLAY button was pressed, and this same program became the game
@@ -43,7 +45,7 @@ setup) [ -e "$K" ] && [ -z "$SETUP_OVER" ] && { echo "$K exists"; exit 2; }; mkd
   for _ in $(seq 240); do sleep 5; grep -q "game config .*build-release" "$L/setup.log" && break; kill -0 $R 2>/dev/null || break; done; sleep 10
   grep -q "game config .*build-release" "$L/setup.log" && echo "built, and the game's window opened by itself: $(( $(date +%s) - T )) s" || { echo "FAILED: the game's window did not open"; tail -8 "$L/setup.log" | cut -c1-300; exit 1; }
   head -1 "$L/setup.log"; find . -maxdepth 2 -name settings.toml -exec grep -H "^volume\|^dir" {} \;; echo "tools beside the game: $(ls build-release/overlay_toolchain | wc -l)"; ls -la build-release/Rayman; echo "files under mods: $(find build-release/mods | wc -l | tr -d " ")"; du -sh .
-  grep -q "PSX_DIAGNOSTIC_RINGS:INTERNAL=OFF" build-release/CMakeCache.txt && echo "no diagnostic recorders" || { echo "FAILED: the engine's diagnostic recorders are on"; exit 1; };;
+  recorders build-release/Rayman;;
 settings) ( cd "$B" && LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:60;view:settings;wait:60;shot:$L/set1.png;${SETTING_CLICK:+click:$SETTING_CLICK;wait:60;shot:$L/set2.png;}quit" ./Rayman --disc "$CUE" > "$L/settings.log" 2>&1 ); grep -H "^volume\|^dir" "$K/settings.toml" "$B/settings.toml" 2>&1;;
 play) play first "@start @new_game @level1"; find "$K" -name "card1.mcd" -exec ls -la {} \;; play again "@start @load_game"; find "$K" -name "card1.mcd" -exec ls -la {} \;;;
 hdlook) ( cd "$B" && LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:60;view:mods;wait:60;click:190,586;wait:60;shot:$L/hdlook.png;quit" ./Rayman --disc "$CUE" > "$L/hdlook.log" 2>&1 );;
