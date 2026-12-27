@@ -17,6 +17,7 @@
 #  all: setup, play, then a picture of the settings.
 source "$(dirname "$0")/env.sh"; Z="$1"; K="$2"; L="$W/logs/player"; mkdir -p "$L"; CUE="$W/$(ls ISO/*.cue | head -1)"; B="$K/build-release"
 export SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy PSX_VSYNC=0
+export LNG_FORCE_USABLE_BOUNDS=1920x1200      # the launcher opens at its normal 1100 x 880 on a small or turned screen too: the places of the clicks hold
 R=""; trap '[ -n "$R" ] && kill $R 2>/dev/null' EXIT
 port() { lsof -nP -iTCP:4374 -sTCP:LISTEN >/dev/null 2>&1; }
 play() { # <name> <plan>: PLAY in the window, the plan, then stop the game
@@ -29,7 +30,7 @@ case "$3" in
 setup) [ -e "$K" ] && [ -z "$SETUP_OVER" ] && { echo "$K exists"; exit 2; }; mkdir -p "$K" && unzip -qo "$Z" -d "$K" || exit 1; cd "$K" || exit 1; echo "VERSION $(cat VERSION)"; T=$(date +%s)
   [ -n "$SETTING_CLICK" ] && { LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:120;view:settings;wait:60;click:$SETTING_CLICK;wait:60;shot:$L/setupset.png;quit" ./Rayman --disc "$CUE" > "$L/setupset.log" 2>&1; echo "after the first visit:"; ls -d settings.toml saves 2>&1; grep -H "^volume\|^dir" settings.toml; T=$(date +%s); }
   S="wait:120;shot:$L/setup1.png"; [ -n "$SETUP_CLICK" ] && S="$S;click:$SETUP_CLICK;wait:600;shot:$L/setup2.png;wait:54000" || S="$S;quit"
-  env -i KIT_PATH="$KIT_PATH" SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy HOME="$HOME" USER="$USER" TERM=xterm TMPDIR="$TMPDIR" LNG_TEST_HIDDEN=1 LNG_SCRIPT="$S" CUE="$CUE" zsh -lc 'export PATH="${KIT_PATH:-$PATH}"; echo "python3: $(python3 --version)"; exec ./Rayman --disc "$CUE"' > "$L/setup.log" 2>&1 & R=$!
+  env -i KIT_PATH="$KIT_PATH" SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy HOME="$HOME" USER="$USER" TERM=xterm TMPDIR="$TMPDIR" LNG_FORCE_USABLE_BOUNDS="$LNG_FORCE_USABLE_BOUNDS" LNG_TEST_HIDDEN=1 LNG_SCRIPT="$S" CUE="$CUE" zsh -lc 'export PATH="${KIT_PATH:-$PATH}"; echo "python3: $(python3 --version)"; exec ./Rayman --disc "$CUE"' > "$L/setup.log" 2>&1 & R=$!
   [ -z "$SETUP_CLICK" ] && { wait $R; R=""; tail -3 "$L/setup.log" | cut -c1-200; exit 0; }
   for _ in $(seq 240); do sleep 5; grep -q "game config .*build-release" "$L/setup.log" && break; kill -0 $R 2>/dev/null || break; done; sleep 10
   grep -q "game config .*build-release" "$L/setup.log" && echo "built, and the game's window opened by itself: $(( $(date +%s) - T )) s" || { echo "FAILED: the game's window did not open"; tail -8 "$L/setup.log" | cut -c1-300; exit 1; }
