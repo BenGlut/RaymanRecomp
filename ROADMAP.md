@@ -37,7 +37,8 @@ State on 2026-12-26: version 0.2.1 is released. A script played it; no person ha
 | 0.2.2: the pack made over the one of 0.2.1. Stopped in the AI step, the old pack is whole; started again, it goes on from there. 1010 pictures, 139 changed, none of the AI's | Mac mini, command line |
 
 Corrected on 2026-12-27: up to 0.2.1 the script pressed the HD switch in the launcher for real, but not PLAY. An option of the test skipped the launcher at that step, so the installed
-program was started directly, with the settings that the launcher had saved. "PLAY shows them" above, the saved game and the 30 minutes are true of the program, not of the button.
+program was started directly, with the settings that the launcher had saved. "PLAY shows them" above, the saved game and the 30 minutes are true of the program, not of the button. Pressed for real on 2026-12-27 in the installed public kit of 0.2.1,
+with its HD pack (MacBook Pro M1, hidden window): the game starts in that same program, 1010 of 1010 pictures loaded, first level reached, 87664 of 87664 draws HD there.
 
 An earlier run of 30 minutes, with large builds beside it on the same Mac, had 40 sound gaps in four moments.
 The first run of 30 minutes with HD on failed: 21 sound gaps, the longest 0.26 s, and a slowest half minute of 46.22. One came from the test itself, which stopped the game to
@@ -46,7 +47,6 @@ The Windows kit was unpacked and its program and tools started on a clean Window
 
 ## Not tested
 
-0.2.1: 30 minutes at normal speed with its larger pack in memory.
 Everything after the start of level 1-2, except the start of Bongo Hills; the ending, passwords of the other places, French and German after the start of level 1-1, saves made on the way, a real gamepad, the game on Windows and on Linux.
 
 ## Next, in this order
