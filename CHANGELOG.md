@@ -6,6 +6,8 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 
 - HD: fewer thin lines between two ground tiles. The step of colour over a joint now follows the one that the disc has, for textured ground too.
   Among the joints that are soft on the disc, those that are off by more than 2 levels of 255 go from 12.6 % to 5.1 %. The HD pack is made again, once.
+- An update compiles the whole game again. An older version that was installed after the new kit was made could keep its old program, under the new version's number.
+- macOS: a very short gap in the sound could happen the first time a part of the game is played.
 - An installed folder that was moved or renamed can be updated and built again, saves and settings kept. Until 0.2.2 the setup stopped with "emitters cmake configure failed".
 - The setup on macOS with a Python that has no certificates (from python.org) can download all its tools.
 
