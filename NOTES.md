@@ -73,8 +73,8 @@ PS1_Music_Complete_data 0x801FAB80, PS1_CurTrack 0x801FC6E0, ray 0x801F8E50, xma
   without it 49.75 and 49.72. Memory at the end: 2.1 GB with the pack, 0.8 GB without (both with the debug server).
 - The same from the 0.2.0 kit, 30 minutes on the real sound device with the volume at zero: 49.75, slowest half minute 49.71, 0 gaps; memory 2.0 GB at the start,
   2.2 GB at the end, 2.3 GB at most. `vmmap` stops the game for 0.6 to 1.1 s and makes a gap of its own: `soak.py` runs it before and after the count, never inside.
-- Memory of 0.2.1 and 0.2.2 side by side (level 1-1, 4x, Mac mini M4, the footprint that `vmmap` gives): 2.0 and 1.5 GB after 10 minutes with HD on, 777 and 310 MB after 4 minutes with HD off. The program's own data went from
-  695 to 142 MB: the framework's diagnostic recorders, which `PSX_BUILD_MODE release` leaves out. The resident size of `ps` says nothing here: macOS packs what the game does not touch (296 MB).
+- Memory of 0.2.2 (level 1-1, 4x, Mac mini M4, the footprint that `vmmap` gives): 1.5 GB after 10 minutes with HD on, 310 MB after 4 minutes with HD off. The program's own data went from
+  695 to 142 MB between 0.2.1 and 0.2.2: the framework's diagnostic recorders, which `PSX_BUILD_MODE release` leaves out. The resident size of `ps` says nothing here: macOS packs what the game does not touch (296 MB).
 - Tiles that lost their HD pictures (0.2.0, from about the tenth level of a world on): the game saves 320 x 256 words of video memory at (704,0) (`0x801A4668`) and puts them back in
   one block, which has no picture of its own. The framework looks for the sheets it knows inside; its list held one video memory, and the tiles, loaded once for a world, fell out.
   The list played again over the 81 levels: one memory forgets tiles in 30 levels, 1.75 in none; the framework commit ce5a9dee holds four.

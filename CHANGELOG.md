@@ -2,11 +2,11 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
-## 0.2.2 - not released
+## 0.2.2 (2026-12-27)
 
 - "Playable Replays" is off until you turn it on in Mods. Until 0.2.1 the game wrote a file in `saves/replays` at each normal exit; those files may be deleted.
-- Less memory: the program is built without the framework's diagnostic recorders. First level, HD on, 4x, after 10 minutes on a Mac mini M4: 1.5 GB in place of 2.0. HD off, 4 minutes: 0.3 GB in place of 0.8.
-  The speed was full before and is full now, with the same work for the processor.
+- Less memory: the program is built without the framework's diagnostic recorders.
+  The game takes up to 1.5 GB with HD on (4x, 30 minutes in the first world, Mac mini M4) and 0.3 GB with HD off (4 minutes in the first level), at full speed.
 - A new kit unzipped over an older one now updates the game: the setup window opens and says so. Until 0.2.1 the old game started again, without a word.
   It does not work in a folder that was moved or renamed after its installation: unzip into a new one.
 - HD: the rain keeps the light line in the middle of each drop; it looked like small dots (seen in level 1-9, the same pictures before and after). Other thin slanting lines that fade gain from the same rule.

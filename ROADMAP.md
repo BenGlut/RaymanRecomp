@@ -1,6 +1,6 @@
 # Roadmap
 
-State on 2026-12-26: version 0.2.1 is released. A script played it; no person has yet.
+State on 2026-12-27: version 0.2.2, after 0.2.1 of the day before. A script played it; no person has yet.
 
 ## Proven, with where and how
 
@@ -31,14 +31,18 @@ State on 2026-12-26: version 0.2.1 is released. A script played it; no person ha
 | 0.2.1: all 1010 HD pictures are loaded before the game starts, 491.6 MiB of 512; memory 1.7 to 2.2 GB | the same run |
 | 0.2.1 set up from the disc (210 s), then its HD pack made with the download of the AI program (480 s, 1010 pictures, 300 MB); levels 1-1 to 1-12: 872866 of 872866 draws HD | kit of GitHub run 52009107684, MacBook Pro M1, hidden window |
 | 0.2.2: the rain in HD is whole strokes. Level 1-9 at 6x, 738 pictures on the same buttons and the same frames as 0.2.1; 15 compared by a program, one by eye | Mac mini, the program of 0.2.1 with the pack of 0.2.2 |
-| 0.2.2: memory in level 1-1, HD on, 4x, 10 minutes: 1.5 GB at the start and at the end, 0.2.1 1.9 and 2.0. 49.75 pictures a second and 0 sound gaps in both, processor 51 and 52 % of one core. HD off, 4 minutes: 310 MB, 0.2.1 777 MB; slowest half minute 49.72 and 49.28 | Mac mini, program built from source |
+| 0.2.2: memory in level 1-1, HD on, 4x, 10 minutes: 1.5 GB at the start and at the end, 49.75 pictures a second, 0 sound gaps, processor 51 % of one core. HD off, 4 minutes: 310 MB, slowest half minute 49.72 | Mac mini, program built from source |
 | 0.2.2 set up from the disc (100 s), its HD pack made with the switch (212 s, 1010 pictures), then PLAY pressed in the same launcher, for real: the game starts in that program. Levels 1-1 to 1-12: every textured draw HD, twelve different places by eye. The recorders are out of the installed program (its own data: 113 MB, 693 in 0.2.1) | trial kit of GitHub run 52099193760, Mac mini M4, hidden window |
 | 0.2.2: 30 minutes in world 1 with HD: 49.75 pictures a second, slowest half minute 49.71, 0 sound gaps, processor 53 % of one core, memory 1.3 GB at the start, 1.4 at the end, 1.5 at most; 22.4 of 22.5 million draws HD | the same installed kit |
 | 0.2.2: the pack made over the one of 0.2.1. Stopped in the AI step, the old pack is whole; started again, it goes on from there. 1010 pictures, 139 changed, none of the AI's | Mac mini, command line |
+| 0.2.2 unzipped over an installed 0.2.1, at the same place. 0.2.1: set up, HD pack made, level 1-1 played, a game saved and the volume changed. Then **Generate & rebuild** in the setup window (61 s): the nine files of saves and settings are the same, the pack is made again by itself (156 s with PLAY; 1010 pictures, 139 changed, none of the old ones left where 0.2.2 changes them), the saved game loads, 87544 of 87544 draws HD in level 1-1, 0 unknown code, nothing interpreted | macOS trial kit of GitHub run 52117625467 over the 0.2.1 kit, put together again from its installed copy; Mac mini M6, hidden window. The AI program was there already |
 
 Corrected on 2026-12-27: up to 0.2.1 the script pressed the HD switch in the launcher for real, but not PLAY. An option of the test skipped the launcher at that step, so the installed
 program was started directly, with the settings that the launcher had saved. "PLAY shows them" above, the saved game and the 30 minutes are true of the program, not of the button. Pressed for real on 2026-12-27 in the installed public kit of 0.2.1,
 with its HD pack (MacBook Pro M1, hidden window): the game starts in that same program, 1010 of 1010 pictures loaded, first level reached, 87664 of 87664 draws HD there.
+
+Also found on 2026-12-27: the kits set up on the MacBook up to 0.2.1 had an empty `overlay_toolchain`. Its Python came from python.org and had no certificates, so the setup could not download that tool,
+and said it only in its window. The game then runs 0.02 % of its instructions in the interpreter, in place of none. No figure of 0.2.2 comes from such a copy. The correction is in the framework, for the next version.
 
 An earlier run of 30 minutes, with large builds beside it on the same Mac, had 40 sound gaps in four moments.
 The first run of 30 minutes with HD on failed: 21 sound gaps, the longest 0.26 s, and a slowest half minute of 46.22. One came from the test itself, which stopped the game to

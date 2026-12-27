@@ -129,6 +129,9 @@ xcode-select --install
 brew install cmake ninja python
 ```
 
+If you use a Python from python.org instead, open its `Install Certificates.command` (Applications, Python folder) once **before** the setup. Without certificates the setup
+cannot download one of its tools, and the game runs a very small part of its code more slowly.
+
 ### 4. Start the game and let it build itself
 
 1. In the folder you unzipped, open **`Rayman`** (`Rayman.exe` on Windows).
@@ -186,7 +189,7 @@ longer want it.
 
 Good to know:
 
-- The game takes 1.5 GB of memory with HD on (Mac mini M4, 10 minutes in the first level; 0.2.1 took 2.0 there, and 2.2 at most in the 81 levels). With HD off: 0.3 GB there, in place of 0.8.
+- The game takes up to 1.5 GB of memory with HD on (0.2.2, Mac mini M4, 30 minutes in the first world), and 0.3 GB with HD off (4 minutes in the first level).
 - A script went through all 81 levels in the order of the game. In 70 of them everything that is drawn from a texture was in HD; the lowest of the other 11 is 94.7 %.
   In 7 (1-5, 1-9, 1-12, 2-14, 4-1, 4-8, 5-1) a full-screen picture came up during the count. In 2-10 and 2-12 to 2-15 we think that it is a single dot, which the
   game reads from the picture on screen and not from the disc.
