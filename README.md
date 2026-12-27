@@ -185,6 +185,7 @@ Good to know:
 - Heavy work beside the game (a large build, for example) can cause short sound gaps.
 - The far backdrops and the full-screen pictures (loading screens, transitions) stay original.
 - A few thin lines, one dot wide, can show between two ground tiles.
+- Rain looks like small dots in HD: a drop loses the light line in its middle. With HD off it is right.
 - It needs OpenGL and an internal resolution of 4x or more, which are the normal settings.
 
 ## Troubleshooting

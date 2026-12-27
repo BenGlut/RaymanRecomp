@@ -132,6 +132,9 @@ text = "With HD on, the game takes 1.7 to 2.2 GB of memory (0.8 GB with HD off, 
 text = "With HD on, everything drawn from a texture was in HD in 70 of the 81 levels, counted by a script; the lowest of the other 11 is 94.7 %."
 
 [[known_issues]]
+text = "With HD on, rain looks like small dots: a drop loses the light line in its middle."
+
+[[known_issues]]
 text = "With HD on, heavy work beside the game (a large build, for example) can cause short sound gaps."
 
 [[known_issues]]
