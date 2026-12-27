@@ -8,7 +8,7 @@ Rayman (Europe, SLES-00049) as a native program, now with **HD pictures made on 
 
 **HD Textures (from your disc)**, one switch in the launcher (MODS), off by default. Turn it on: the pictures are made once, with a progress bar, then press
 PLAY. The first pass rounds the outlines; the second is an AI (Real-ESRGAN, about 50 MB, downloaded once from its own page) that draws every picture 4 times larger.
-It took 8 minutes on a MacBook Pro M1 with that download, and 300 MB; with 0.2.0, 5 minutes on a Mac mini M4 that had it already. No picture of the game is in the kit.
+It takes 300 MB. It took 8 minutes on a MacBook Pro M1 with that download (0.2.1), and 3 and a half on a Mac mini M4 that had it already. No picture of the game is in the kit.
 
 **You need your own disc**, as a `.cue` file with its 51 `.bin` files. **No BIOS file is needed**: the free OpenBIOS is in the kit. No game code,
 picture, sound or BIOS of Sony is in it.
@@ -20,9 +20,9 @@ picture, sound or BIOS of Sony is in it.
 |---|---|---|---|
 | Kit opens | yes | yes, on a clean Windows, without a disc | not tested |
 | Kit set up from a disc | yes, on two Macs (M1, M4) | not tested | not tested |
-| HD switch: download, both passes, then PLAY | yes | not tested; the tool runs on a made-up picture | not tested; the tool runs on a made-up picture |
-| Levels 1-1 to 1-12 one after the other with HD, a few seconds in each | yes, with 0.2.1, on a MacBook Pro M1: all in HD | not tested | not tested |
-| 30 minutes at full speed with HD, no sound gap | yes, with 0.2.0, on a Mac mini M4 with no build beside it | not tested | not tested |
+| HD switch: both passes, then PLAY in the same launcher | yes, on a Mac mini M4 that had the AI program already; its download with 0.2.1 | not tested; the tool runs on a made-up picture | not tested; the tool runs on a made-up picture |
+| Levels 1-1 to 1-12 one after the other with HD, a few seconds in each | yes, on a Mac mini M4: all in HD | not tested | not tested |
+| 30 minutes at full speed with HD, no sound gap | yes, on a Mac mini M4 with no build beside it | not tested | not tested |
 | Language menu, map and start of the first level in English, French and German | yes | not tested | not tested |
 | First level, start to end; new game saved, then loaded after a restart | yes, with 0.1.0 | not tested | not tested |
 

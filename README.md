@@ -165,7 +165,7 @@ The game can draw its ground, its objects and its characters 4 times larger. The
 own disc: none is in the kit.
 
 1. In the launcher, open **MODS** and turn on **HD Textures (from your disc)**. It is off by default.
-2. Wait for the progress bar, once: 8 minutes on a MacBook Pro M1 with the AI's download. It took 5 minutes on a Mac mini M4 that had it already, with 0.2.0.
+2. Wait for the progress bar, once: 8 minutes on a MacBook Pro M1 with the AI's download (0.2.1), 3 and a half on a Mac mini M4 that had it already.
    It needs 300 MB of disk.
 3. Click **▶ PLAY**.
 

@@ -42,7 +42,7 @@ method = "switch"
 switch = "HD Textures (from your disc)"
 command = "python3 tools/assets/rayman_hdpack.py \"path/to/your disc.cue\" --out build-release/mods/texture-packs/SLES-00049-dualpass --ai"
 ai_pass = true
-time = "5 to 8 minutes"
+time = "3 to 8 minutes"
 size = "about 300 MB"
 needs = ["OpenGL", "internal resolution 4x or more", "a graphics card with Vulkan or Metal for the second pass"]
 
