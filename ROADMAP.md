@@ -30,6 +30,9 @@ State on 2026-12-26: version 0.2.1 is released. A script played it; no person ha
 | 0.2.1, HD counted in the running game, one level after the other as a player meets them: 81 levels, in 70 every textured draw is HD; the lowest has 94.7 %. Entered directly from the map: 74 of 81, the lowest 95.5 %. Rain and snow are replaced. Nothing that the game draws falls on a place left empty in the pack: 0 of 6609 rectangles | program built from source, 4x, Mac mini, the level written in memory, a few steps in each |
 | 0.2.1: all 1010 HD pictures are loaded before the game starts, 491.6 MiB of 512; memory 1.7 to 2.2 GB | the same run |
 | 0.2.1 set up from the disc (210 s), then its HD pack made with the download of the AI program (480 s, 1010 pictures, 300 MB); levels 1-1 to 1-12: 872866 of 872866 draws HD | kit of GitHub run 52009107684, MacBook Pro M1, hidden window |
+| 0.2.2: the rain in HD is whole strokes. Level 1-9 at 6x, 738 pictures on the same buttons and the same frames as 0.2.1; 15 compared by a program, one by eye | Mac mini, the program of 0.2.1 with the pack of 0.2.2 |
+| 0.2.2: memory in level 1-1, HD on, 4x, 10 minutes: 1.5 GB at the start and at the end, 0.2.1 1.9 and 2.0. 49.75 pictures a second and 0 sound gaps in both, processor 51 and 52 % of one core | Mac mini, program built from source |
+| 0.2.2: the pack made over the one of 0.2.1. Stopped in the AI step, the old pack is whole; started again, it goes on from there. 1010 pictures, 139 changed, none of the AI's | Mac mini, command line |
 
 An earlier run of 30 minutes, with large builds beside it on the same Mac, had 40 sound gaps in four moments.
 The first run of 30 minutes with HD on failed: 21 sound gaps, the longest 0.26 s, and a slowest half minute of 46.22. One came from the test itself, which stopped the game to
@@ -55,8 +58,6 @@ Each step is finished when it is proven, and written in the table above with whe
 
 Studies, without a date:
 
-- The rain of the HD pack: seen at 6x in level 1-9, a drop keeps its place and size but loses most of its light middle line, so it looks like dots and not like a stroke.
-  Pass 1 rounds these pictures of 8 x 8 dots. A correction changes the pack, which players must then make again: it waits for a version that changes the pack anyway.
 - HD for the backgrounds and the full-screen pictures: the game writes them straight into the picture on screen, so psxrecomp must learn it first.
   It looks possible: the first level sends its backdrop in blocks, 15312 of them with only 28 different contents, and psxrecomp already computes a signature of each.
 - 16:9 is not planned: this is a 2D game, and what is outside the picture may not be drawn at all.

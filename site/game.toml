@@ -126,13 +126,10 @@ text = "In the language menu, only Cross chooses; Start does nothing."
 text = "So far the game has only been played by a script on macOS, not by a person."
 
 [[known_issues]]
-text = "With HD on, the game takes 1.7 to 2.2 GB of memory (0.8 GB with HD off, measured in the first level)."
+text = "With HD on, the game takes 1.5 GB of memory (0.8 GB with HD off in 0.2.1), measured in the first level."
 
 [[known_issues]]
 text = "With HD on, everything drawn from a texture was in HD in 70 of the 81 levels, counted by a script; the lowest of the other 11 is 94.7 %."
-
-[[known_issues]]
-text = "With HD on, rain looks like small dots: a drop loses the light line in its middle."
 
 [[known_issues]]
 text = "With HD on, heavy work beside the game (a large build, for example) can cause short sound gaps."

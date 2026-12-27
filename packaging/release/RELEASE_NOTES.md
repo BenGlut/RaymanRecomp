@@ -1,8 +1,10 @@
 Rayman (Europe, SLES-00049) as a native program, now with **HD pictures made on your computer from your own disc**. Still early work: only its beginning was played.
 
-**New in 0.2.1: corrections for HD Textures.** In 0.2.0 the ground went back to its original pictures in the later levels of a world, and rain and snow had none: both are
-corrected. All 1010 pictures are loaded before the game starts, and the game takes 2.2 GB of memory at most, in place of 4.5.
-The HD pictures are made again, once.
+**New in 0.2.2: less memory, and the rain in HD.**
+- The game takes 1.5 GB of memory with HD on, in place of 2.0 (first level, Mac mini M4): the framework's diagnostic recorders are no longer in the program.
+- In HD, a drop of rain is a clean stroke again. It looked like small dots.
+- The HD pictures are made again, once, at the next start with HD on.
+- "Playable Replays" is now off until you turn it on in MODS. Up to 0.2.1 the game wrote a file in `saves/replays` each time you closed it: you may delete those files.
 
 **HD Textures (from your disc)**, one switch in the launcher (MODS), off by default. Turn it on: the pictures are made once, with a progress bar, then press
 PLAY. The first pass rounds the outlines; the second is an AI (Real-ESRGAN, about 50 MB, downloaded once from its own page) that draws every picture 4 times larger.
@@ -19,14 +21,14 @@ picture, sound or BIOS of Sony is in it.
 | Kit opens | yes | yes, on a clean Windows, without a disc | not tested |
 | Kit set up from a disc | yes, on two Macs (M1, M4) | not tested | not tested |
 | HD switch: download, both passes, then PLAY | yes | not tested; the tool runs on a made-up picture | not tested; the tool runs on a made-up picture |
-| Levels 1-1 to 1-12 one after the other with HD, a few seconds in each | yes, on a MacBook Pro M1: all in HD | not tested | not tested |
+| Levels 1-1 to 1-12 one after the other with HD, a few seconds in each | yes, with 0.2.1, on a MacBook Pro M1: all in HD | not tested | not tested |
 | 30 minutes at full speed with HD, no sound gap | yes, with 0.2.0, on a Mac mini M4 with no build beside it | not tested | not tested |
 | Language menu, map and start of the first level in English, French and German | yes | not tested | not tested |
 | First level, start to end; new game saved, then loaded after a restart | yes, with 0.1.0 | not tested | not tested |
 
 Known issues with HD on:
-- The game takes 1.7 to 2.2 GB of memory with HD on (Mac mini M4, all 81 levels of the six worlds). With HD off: 0.8 GB, measured in the first level.
-- A script went through all 81 levels in the order of the game. In 70 of them everything that is drawn from a texture was in HD; the lowest of the other 11 is 94.7 %.
+- The game takes 1.5 GB of memory with HD on (Mac mini M4, 10 minutes in the first level; 0.2.1 took 2.0 there, and 2.2 at most in the 81 levels). With HD off: 0.8 GB with 0.2.1, in the first level.
+- With 0.2.1, a script went through all 81 levels in the order of the game. In 70 of them everything that is drawn from a texture was in HD; the lowest of the other 11 is 94.7 %.
   In 7 (1-5, 1-9, 1-12, 2-14, 4-1, 4-8, 5-1) a full-screen picture came up during the count. In 2-10 and 2-12 to 2-15 we think that it is a single dot, which the
   game reads from the picture on screen and not from the disc.
 - Heavy work beside the game (a large build, for example) can cause short sound gaps: 20 in the last 8 minutes of one test, the longest a quarter of a second.
