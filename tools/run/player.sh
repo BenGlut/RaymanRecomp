@@ -22,10 +22,14 @@ export SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy PSX_VSYNC=0
 export LNG_FORCE_USABLE_BOUNDS=1920x1200      # the launcher opens at its normal 1100 x 880 on a small or turned screen too: the places of the clicks hold
 R=""; trap '[ -n "$R" ] && kill $R 2>/dev/null' EXIT
 port() { lsof -nP -iTCP:4374 -sTCP:LISTEN >/dev/null 2>&1; }
+# The option --hidden-window skips the launcher, and LNG_SCRIPT is then ignored without a word: PSX_HIDDEN_WINDOW=1 hides the game and lets the launcher run (rule C57).
+pressed() { # <log>: the launcher ran, its PLAY button was pressed, and this same program became the game
+  grep -q "\[dbg\] script:" "$1" && grep -q "Play requested through the normal button action" "$1" && [ "$(lsof -t -iTCP:4374 -sTCP:LISTEN | head -1)" = "$R" ] && { echo "PLAY pressed in the launcher, the game runs in the same program"; return 0; }
+  echo "FAILED: the game was not started by PLAY in the launcher"; grep "\[dbg\]" "$1" | tail -3; exit 1; }
 play() { # <name> <plan>: PLAY in the window, the plan, then stop the game
   port && { echo "port 4374 is in use"; exit 1; }
-  ( cd "$B" && PSX_DEBUG_SERVER=1 PSX_X_DEBUG_PAUSE=1 PSX_X_INPUT_INJECT_FULL=1 LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:60;shot:$L/$1.png;play" exec ./Rayman --hidden-window --debug-port 4374 --disc "$CUE" ) > "$L/$1.log" 2>&1 & R=$!
-  for _ in $(seq 120); do port && break; kill -0 $R 2>/dev/null || break; sleep 0.5; done
+  ( cd "$B" && PSX_HIDDEN_WINDOW=1 PSX_DEBUG_SERVER=1 PSX_X_DEBUG_PAUSE=1 PSX_X_INPUT_INJECT_FULL=1 LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:60;shot:$L/$1.png;play" exec ./Rayman --debug-port 4374 --disc "$CUE" ) > "$L/$1.log" 2>&1 & R=$!
+  for _ in $(seq 120); do port && break; kill -0 $R 2>/dev/null || break; sleep 0.5; done; pressed "$L/$1.log"
   "$PY" tools/run/pilot.py "$2"; local c=$?; kill $R 2>/dev/null; wait $R 2>/dev/null; R=""; echo "$1: exit $c"; [ $c = 0 ] || { tail -5 "$L/$1.log" | cut -c1-300; exit 1; }; grep "guest instructions" "$L/$1.log"
 }
 case "$3" in
@@ -47,9 +51,9 @@ hd) P="$B/mods/texture-packs/SLES-00049-dualpass"; AI="${XDG_CACHE_HOME:-$HOME/.
   on() { grep -A3 '^\[\[feature' "$B/mods/state.toml" 2>/dev/null | grep -A2 'rayman.hd-textures' | grep -q 'enabled = true'; }
   S="wait:60;view:mods;wait:60;click:190,586;wait:60;${OPTION_CLICK:+click:$OPTION_CLICK;wait:60;}"; on || S="${S}click:${HD_CLICK:-65,586};"
   port && { echo "port 4374 is in use"; exit 1; }
-  ( cd "$B" && PSX_DEBUG_SERVER=1 PSX_X_DEBUG_PAUSE=1 PSX_X_INPUT_INJECT_FULL=1 LNG_TEST_HIDDEN=1 LNG_SCRIPT="${S}wait:90;shot:$L/hd0.png;wait:510;shot:$L/hd1.png;wait-ready;wait:60;shot:$L/hd2.png;play" exec ./Rayman --hidden-window --debug-port 4374 --disc "$CUE" ) > "$L/hd.log" 2>&1 & R=$!
+  ( cd "$B" && PSX_HIDDEN_WINDOW=1 PSX_DEBUG_SERVER=1 PSX_X_DEBUG_PAUSE=1 PSX_X_INPUT_INJECT_FULL=1 LNG_TEST_HIDDEN=1 LNG_SCRIPT="${S}wait:90;shot:$L/hd0.png;wait:510;shot:$L/hd1.png;wait-ready;wait:60;shot:$L/hd2.png;play" exec ./Rayman --debug-port 4374 --disc "$CUE" ) > "$L/hd.log" 2>&1 & R=$!
   for _ in $(seq 7200); do port && break; kill -0 $R 2>/dev/null || break; sleep 0.5; done; port || { echo "FAILED: PLAY did not start the game in the launcher that made the pack"; tail -5 "$L/hd.log" | cut -c1-300; exit 1; }
-  echo "pack made and PLAY in the same launcher: $(( $(date +%s) - T )) s; files under mods: $(find "$B/mods" | wc -l | tr -d ' ')"
+  pressed "$L/hd.log"; echo "pack made and PLAY in the same launcher: $(( $(date +%s) - T )) s; files under mods: $(find "$B/mods" | wc -l | tr -d ' ')"
   "$PY" tools/run/pilot.py "@start @new_game until:ingame=1:3000:X 200"; c=$?; kill $R 2>/dev/null; wait $R 2>/dev/null; R=""; echo "first game after the pack: exit $c"; [ $c = 0 ] || exit 1
   on || { echo "FAILED: the switch is not on"; exit 1; }; [ -f "$P/status.txt" ] || { echo "FAILED: no pack was made"; tail -5 "$L/hd.log" | cut -c1-300; exit 1; }
   echo "after: $(cat "$P/status.txt"); $(ls "$P/rayman-texture-replacements" | wc -l) files, $(du -sh "$P" | cut -f1); AI cache: $(ls "$AI" 2>/dev/null | tr '\n' ' ')"; play hdplay "@start @new_game until:ingame=1:3000:X 200 !!hd dump:0"; cp logs/shots/hd.png "$L/hd-level.png"; grep "preloaded" "$L/hdplay.log" | cut -c1-200;;
@@ -65,9 +69,9 @@ soak) for _ in $(seq 600); do port || break; sleep 1; done; port && { echo "port
     cp "$T" "$T.keep"; trap '[ -n "$R" ] && kill $R 2>/dev/null; mv "$T.keep" "$T"' EXIT; sed -i '' 's/^volume *=.*/volume = 0/' "$T"; export SOAK_VOLUME=0
     echo "== test device, one minute"; SOAK_REAL=0 SOAK_MIN=1.1 "$0" "$Z" "$K" soak > "$L/soak-silent.txt" 2>&1 || { tail -5 "$L/soak-silent.txt"; echo "FAILED: the silence is not proven"; exit 1; }
     grep "minutes," "$L/soak-silent.txt"; echo "== real device"; export SDL_AUDIO_DRIVER=coreaudio SDL_AUDIODRIVER=coreaudio; for _ in $(seq 60); do port || break; sleep 1; done; fi
-  ( cd "$B" && PSX_DEBUG_SERVER=1 PSX_X_INPUT_INJECT_FULL=1 LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:60;play" exec ./Rayman --hidden-window --debug-port 4374 --disc "$CUE" ) > "$L/soak.log" 2>&1 & R=$!
+  ( cd "$B" && PSX_HIDDEN_WINDOW=1 PSX_DEBUG_SERVER=1 PSX_X_INPUT_INJECT_FULL=1 LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:60;play" exec ./Rayman --debug-port 4374 --disc "$CUE" ) > "$L/soak.log" 2>&1 & R=$!
   for _ in $(seq 120); do port && break; kill -0 $R 2>/dev/null || break; sleep 0.5; done
-  uptime; "$PY" tools/run/soak.py "${SOAK_MIN:-30}"; c=$?; uptime; kill $R 2>/dev/null; wait $R 2>/dev/null; R=""; grep -i "audio.*driver\|audio device\|sound device" "$L/soak.log" | head -3; grep -v "overflow dropped" "$L/soak.log" | tail -4 | cut -c1-250; exit $c;;
+  pressed "$L/soak.log"; uptime; "$PY" tools/run/soak.py "${SOAK_MIN:-30}"; c=$?; uptime; kill $R 2>/dev/null; wait $R 2>/dev/null; R=""; grep -i "audio.*driver\|audio device\|sound device" "$L/soak.log" | head -3; grep -v "overflow dropped" "$L/soak.log" | tail -4 | cut -c1-250; exit $c;;
 full30) T=$(date +%s); "$0" "$Z" "$K" setup || exit 1; T=$(( $(date +%s) - T )); [ $T -gt 660 ] && { echo "the setup took $T s: no time left for 30 minutes in this job, start soak alone"; exit 3; }; exec "$0" "$Z" "$K" soak;;
 all) "$0" "$Z" "$K" setup || exit 1; "$0" "$Z" "$K" play; r=$?; "$0" "$Z" "$K" settings; exit $r;;
 *) sed -n 2,9p "$0"; exit 2;;
