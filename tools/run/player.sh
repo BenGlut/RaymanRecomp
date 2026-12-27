@@ -43,7 +43,8 @@ setup) [ -e "$K" ] && [ -z "$SETUP_OVER" ] && { echo "$K exists"; exit 2; }; mkd
   for _ in $(seq 60); do sleep 1; grep -q "shot -> .*setup1.png" "$L/setup.log" && break; done; grep -q "shot -> .*setup1.png" "$L/setup.log" || { echo "FAILED: the setup window draws nothing after a minute: is the screen asleep? WAKE_SCREEN=1"; exit 1; }
   for _ in $(seq 24); do sleep 5; [ -n "$(ls -A generated 2>/dev/null)" ] || [ -d build-release ] && break; done; [ -d generated ] || [ -d build-release ] || { echo "FAILED: nothing started two minutes after the click"; exit 1; }
   for _ in $(seq 60); do grep -q "shot -> .*setup2.png" "$L/setup.log" && break; sleep 1; done; sleep 1; cmp -s "$L/setup1.png" "$L/setup2.png" && { echo "FAILED: the click changed nothing in the window: look at $L/setup1.png for the place of the button"; exit 1; }
-  for _ in $(seq 240); do sleep 5; grep -q "game config .*build-release" "$L/setup.log" && break; kill -0 $R 2>/dev/null || break; done; sleep 10
+  n=0; for _ in $(seq 240); do sleep 5; grep -q "game config .*build-release" "$L/setup.log" && break; kill -0 $R 2>/dev/null || break
+    pgrep -P $R >/dev/null && n=0 || n=$((n + 1)); [ $n -ge 12 ] && { echo "nothing is building since a minute: the window says why, $L/setup2.png"; break; }; done; sleep 10
   grep -q "game config .*build-release" "$L/setup.log" && echo "built, and the game's window opened by itself: $(( $(date +%s) - T )) s" || { echo "FAILED: the game's window did not open"; tail -8 "$L/setup.log" | cut -c1-300; exit 1; }
   head -1 "$L/setup.log"; find . -maxdepth 2 -name settings.toml -exec grep -H "^volume\|^dir" {} \;; echo "tools beside the game: $(ls build-release/overlay_toolchain | wc -l)"; ls -la build-release/Rayman; echo "files under mods: $(find build-release/mods | wc -l | tr -d " ")"; du -sh .
   recorders build-release/Rayman;;
