@@ -14,7 +14,7 @@ A tile is enlarged with the neighbours it has most often on the maps of its worl
 import collections, functools, os, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rayman_gfx as g, dualpass as d
-VERSION = 2      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 3      # raise it when the pictures change: the launcher then makes the pack again
 
 def surroundings(maps, empty=lambda t: not t):
     """for each tile number, the 3 x 3 square of the maps that shows its most usual neighbours, and how often it has each square. A neighbour without
@@ -188,5 +188,5 @@ def read(source, only, say):
         s['away'] = {m: d.other_kind(s['w'], s['h'], m, s['kinds'], s['near']) for m in {m for m, _ in s['put']}}
     TOOL.blend = functools.partial(join_tiles, joins); return arts, sheets
 
-TOOL = d.Tool('Rayman', 'rayman_hdpack.py', VERSION, 'rayman-texture-replacements', read, __doc__, only=('--levels', 'only these levels, for a test: JUN01,JUN02'), shades=ROUND)
+TOOL = d.Tool('Rayman', 'rayman_hdpack.py', VERSION, 'rayman-texture-replacements', read, __doc__, only=('--levels', 'only these levels, for a test: JUN01,JUN02'), shades=ROUND, thin=True)
 if __name__ == '__main__': d.run(TOOL)

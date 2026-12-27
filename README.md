@@ -265,6 +265,7 @@ file of the console (SCPH-5552).
 
 - **[psxrecomp and recomp-ui](https://github.com/RetroPortingToolKit)**: the recompiler, the runtime and the launcher.
 - **[Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN)** by Xintao Wang and others (BSD 3-Clause): the second pass of the HD textures.
+- **levraigreg**: the second pass on DirectML, for NVIDIA cards on Windows (`dualpass_dml.py`, used only with `--directml`; not run on Windows yet).
 - **[OpenBIOS](https://github.com/grumpycoders/pcsx-redux/tree/main/src/mips/openbios)** of the PCSX-Redux project (MIT): the free PlayStation BIOS.
 - **[rayman-ps1-decomp](https://github.com/rayman-decomp/rayman-ps1-decomp)** (CC0): how the game works.
 - **[rayman-ps1-modding](https://github.com/RayCarrot/rayman-ps1-modding)** by RayCarrot (MIT): names and addresses of the European version.
