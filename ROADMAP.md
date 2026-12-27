@@ -52,7 +52,8 @@ The Windows kit was unpacked and its program and tools started on a clean Window
 ## Not tested
 
 A folder moved or renamed after its installation cannot be built again ("emitters cmake configure failed"): CMake refuses a build folder that is no longer where it was made. Seen on 2026-12-27
-with a copy of 0.2.1. The correction is in the framework, for the version after 0.2.2.
+with a copy of 0.2.1. Corrected in the framework for 0.2.3: a moved copy of 0.2.1 was updated to 0.2.2 with the correction in its kit, in 75 s, on a Mac mini M6; 1019 files of saves,
+settings and HD pack the same before and after. To do again with the kit of 0.2.3, then this paragraph goes.
 Everything after the start of level 1-2, except the start of Bongo Hills; the ending, passwords of the other places, French and German after the start of level 1-1, saves made on the way, a real gamepad, the game on Windows and on Linux.
 
 ## Next, in this order
