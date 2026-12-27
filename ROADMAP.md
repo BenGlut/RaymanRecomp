@@ -34,6 +34,9 @@ State on 2026-12-26: version 0.2.1 is released. A script played it; no person ha
 | 0.2.2: memory in level 1-1, HD on, 4x, 10 minutes: 1.5 GB at the start and at the end, 0.2.1 1.9 and 2.0. 49.75 pictures a second and 0 sound gaps in both, processor 51 and 52 % of one core. HD off, 4 minutes: 310 MB, 0.2.1 777 MB; slowest half minute 49.72 and 49.28 | Mac mini, program built from source |
 | 0.2.2: the pack made over the one of 0.2.1. Stopped in the AI step, the old pack is whole; started again, it goes on from there. 1010 pictures, 139 changed, none of the AI's | Mac mini, command line |
 
+Corrected on 2026-12-27: up to 0.2.1 the script pressed the HD switch in the launcher for real, but not PLAY. An option of the test skipped the launcher at that step, so the installed
+program was started directly, with the settings that the launcher had saved. "PLAY shows them" above, the saved game and the 30 minutes are true of the program, not of the button.
+
 An earlier run of 30 minutes, with large builds beside it on the same Mac, had 40 sound gaps in four moments.
 The first run of 30 minutes with HD on failed: 21 sound gaps, the longest 0.26 s, and a slowest half minute of 46.22. One came from the test itself, which stopped the game to
 read its memory; the other 20 began when another project's tests started on the same Mac (load 18.9), after 22 minutes without one. The second run, above, had no build beside it.
