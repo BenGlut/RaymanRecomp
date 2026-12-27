@@ -16,6 +16,9 @@ picture, sound or BIOS of Sony is in it.
 1. Download the kit of your system and unzip it. `README.md` lists the build tools to install first (Windows: none).
 2. Open **Rayman**, choose your `.cue`, click **Generate & rebuild**, then play. In the first menu, Cross chooses the language.
 
+**Updating from an older version:** close the game, unzip this kit over the same folder and replace the files, open **Rayman** and click **Generate & rebuild** again. Your saves,
+settings and mods stay. **If you moved or renamed the folder after the installation, unzip into a new one** and copy your memory cards there: the build stops in a moved folder.
+
 | Tested | macOS (Apple Silicon) | Windows | Linux |
 |---|---|---|---|
 | Kit opens | yes | yes, on a clean Windows, without a disc | not tested |

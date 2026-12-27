@@ -134,6 +134,10 @@ brew install cmake ninja python
 
 In the first menu of the game, **Cross** chooses the language (`X` on the keyboard); Start does nothing there.
 
+**To update:** close the game, unzip the new kit over the same folder and replace the files, then open **`Rayman`**: the window names the version it
+found. Click **Generate & rebuild…** again; your saves, settings and mods stay. **If you moved or renamed the folder after the
+installation, unzip into a new one**, build there, then copy your memory cards from the old folder.
+
 Your saves are the memory card files in the folder you unzipped: in **`saves`**, or in **`build-release/saves`** if you changed
 settings in the setup window. Keep a copy of them before you change version.
 

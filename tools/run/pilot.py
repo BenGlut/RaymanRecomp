@@ -153,9 +153,9 @@ def run(plan):
         elif w[0] == '!': shot(w[1:])
         elif w == 'log': log(True)
         elif w.startswith('dump:'): call('hd_textures', dump=int(w[5:])); step(2); r = call('hd_textures'); print('  HD:', {k: r.get(k) for k in ('dump', 'replacement_count', 'draw_queries', 'matched_draws', 'applied_draws', 'dumped_textures', 'diagnostic')}, flush=True)
-        elif w.startswith('hd:'):              # since the last hd: word, the draws that found an HD picture, of all the draws with a texture
+        elif w.startswith('hd:'):              # since the last hd: word, the draws really made in HD, of all the draws with a texture (matched_draws only says that the pack has a picture)
             global counted
-            r = call('hd_textures'); now = r['matched_draws'], r['draw_queries']; print('COUNT', w[3:].replace('_', ' '), '|', now[0] - counted[0], now[1] - counted[1], flush=True); counted = now
+            r = call('hd_textures'); now = r['applied_draws'], r['draw_queries']; print('COUNT', w[3:].replace('_', ' '), '|', now[0] - counted[0], now[1] - counted[1], flush=True); counted = now
         elif w.startswith('password:'): type_password(int(w[9:]))
         elif w.startswith('music:'): music(int(w[6:]))
         elif w.startswith('fade:'): fade(int(w[5:]))

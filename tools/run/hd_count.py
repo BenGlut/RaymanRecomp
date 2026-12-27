@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""hd_count.py <direct | order> <worlds, e.g. 1,2>: in every level of these worlds, how many of the draws with a texture found an HD picture.
+"""hd_count.py <direct | order> <worlds, e.g. 1,2>: in every level of these worlds, how many of the draws with a texture were made in HD.
 Start the game first, with the HD pack and PSX_X_DEBUG_PAUSE=1 (run.sh keeps the variable). Two ways to come into a level, never mixed in one figure:
   direct   each level from the map of a new game, by a save state that is loaded again before each level. No level was played before it, so a loss
            here belongs to the level itself.
   order    the levels of a world one after the other, as a player meets them, from the first to the last. This is the public figure: it also shows
            what a level loses because of those played before it.
 In both, the same moves are made in the level, chosen by a fixed draw, and the count starts 40 frames after its first picture.
-A line for each level, and the memory every five levels: LEVEL <way> <world> <level> <found> <draws>. A level that was not reached is named, and is never counted as good."""
+A line for each level, and the memory every five levels: LEVEL <way> <world> <level> <in HD> <draws>. A level that was not reached is named, and is never counted as good."""
 import random, re, subprocess, sys
 from pilot import *
 LEVELS = {1: 21, 2: 18, 3: 13, 4: 13, 5: 12, 6: 4}
@@ -15,7 +15,7 @@ def wait(ok, most, key=''):
         if ok(): return True
         step(4, key); step(16)
     return ok()
-def count(): r = call('hd_textures'); return r['matched_draws'], r['draw_queries']
+def count(): r = call('hd_textures'); return r['applied_draws'], r['draw_queries']
 def memory():                               # what macOS counts for the game, after the last level of a stretch of five
     pid = subprocess.run(['lsof', '-t', '-iTCP:4374', '-sTCP:LISTEN'], capture_output=True, text=True).stdout.split()[0]
     m = re.search(r'Physical footprint:\s+(\S+)', subprocess.run(['vmmap', '-summary', pid], capture_output=True, text=True).stdout); return m[1] if m else '?'

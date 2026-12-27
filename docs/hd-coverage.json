@@ -1,6 +1,11 @@
 {
- "version": "0.2.1",
- "where": "framework ce5a9dee and pack tool version 2, the ones of the 0.2.1 kits, built on a Mac mini M4 with a trace of the draws, OpenGL 4x, both passes, played by a script with the same moves in every level. \"level\" = the 81 levels in the order of the game, each world from its first level to its last: the public figure. \"levels_entered_directly_from_the_map\" = each level reached alone from the map; in 2-18, 4-13 and 5-12 the moves then led to another level, so a part of their count belongs to that one.",
+ "version": "0.2.2",
+ "counter": "matched_draws",
+ "compared": {
+  "0.2.2: start, menus and the start of level 1-1": [310546, 310546],
+  "0.2.2: 30 minutes in world 1": [22446174, 22446174]
+ },
+ "where": "The scenes were counted with 0.2.1, by matched_draws: the pack has a picture for the draw. 0.2.2 changes no name of a picture and only redraws 139 of the 1010. In its installed trial kit both counters were read, for the scenes in compared, and every draw with a picture was made in HD. The 81 levels were not counted again. 0.2.1: framework ce5a9dee and pack tool version 2, the ones of the 0.2.1 kits, built on a Mac mini M4 with a trace of the draws, OpenGL 4x, both passes, played by a script with the same moves in every level. \"level\" = the 81 levels in the order of the game, each world from its first level to its last: the public figure. \"levels_entered_directly_from_the_map\" = each level reached alone from the map; in 2-18, 4-13 and 5-12 the moves then led to another level, so a part of their count belongs to that one.",
  "scenes": {
   "start de": [60796, 61276],
   "menus and map de": [125808, 130096],
