@@ -119,7 +119,7 @@ The game is compiled on your computer, so it needs a C compiler and a few tools.
 |---|---|
 | **macOS** | Open **Terminal** and run the two lines below. The first one opens an Apple installer: click *Install*. The second needs [Homebrew](https://brew.sh). |
 | **Windows** | Nothing: the kit fetches its own tools. |
-| **Linux** | Install `cmake`, `ninja`, `python3` (3.11 or newer) and `gcc`/`g++` (or `clang`) from your package manager. |
+| **Linux** | A compiler, CMake, Ninja, Python 3.11 or newer, and the development files of zlib, OpenGL, X11, Wayland and the sound system. The command for Ubuntu 24.04 is below. |
 
 ```bash
 xcode-select --install
@@ -129,8 +129,17 @@ xcode-select --install
 brew install cmake ninja python
 ```
 
-If you use a Python from python.org instead, open its `Install Certificates.command` (Applications, Python folder) once **before** the setup. Without certificates the setup
+On macOS, if you use a Python from python.org instead, open its `Install Certificates.command` (Applications, Python folder) once **before** the setup. Without certificates the setup
 cannot download one of its tools, and the game runs a very small part of its code more slowly.
+
+**Ubuntu 24.04** (tried on a fresh one with the kit of Micro Machines V3: the setup window opens and its first step passes; the whole build is not proven yet):
+
+```bash
+sudo apt install build-essential cmake ninja-build pkg-config python3 zlib1g-dev \
+  libgl1-mesa-dev libopengl0 libx11-dev libxext-dev libxrandr-dev libxcursor-dev \
+  libxfixes-dev libxi-dev libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev \
+  wayland-protocols libdecor-0-dev libasound2-dev libpulse-dev libudev-dev
+```
 
 ### 4. Start the game and let it build itself
 
