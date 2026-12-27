@@ -17,6 +17,8 @@
 #  all: setup, play, then a picture of the settings.
 source "$(dirname "$0")/env.sh"; Z="$1"; K="$2"; L="$W/logs/player"; mkdir -p "$L"; CUE="$W/$(ls ISO/*.cue | head -1)"; B="$K/build-release"
 export SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy PSX_VSYNC=0
+# WAKE_SCREEN=1: the screen is woken and stays on until the end. While it sleeps the launcher draws nothing and no click arrives, without a word.
+[ "$WAKE_SCREEN" = 1 ] && command -v caffeinate >/dev/null && { caffeinate -u -t 5; caffeinate -d -i -w $$ & }
 export LNG_FORCE_USABLE_BOUNDS=1920x1200      # the launcher opens at its normal 1100 x 880 on a small or turned screen too: the places of the clicks hold
 R=""; trap '[ -n "$R" ] && kill $R 2>/dev/null' EXIT
 port() { lsof -nP -iTCP:4374 -sTCP:LISTEN >/dev/null 2>&1; }
@@ -32,6 +34,8 @@ setup) [ -e "$K" ] && [ -z "$SETUP_OVER" ] && { echo "$K exists"; exit 2; }; mkd
   S="wait:120;shot:$L/setup1.png"; [ -n "$SETUP_CLICK" ] && S="$S;click:$SETUP_CLICK;wait:600;shot:$L/setup2.png;wait:54000" || S="$S;quit"
   env -i KIT_PATH="$KIT_PATH" SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy HOME="$HOME" USER="$USER" TERM=xterm TMPDIR="$TMPDIR" LNG_FORCE_USABLE_BOUNDS="$LNG_FORCE_USABLE_BOUNDS" LNG_TEST_HIDDEN=1 LNG_SCRIPT="$S" CUE="$CUE" zsh -lc 'export PATH="${KIT_PATH:-$PATH}"; echo "python3: $(python3 --version)"; exec ./Rayman --disc "$CUE"' > "$L/setup.log" 2>&1 & R=$!
   [ -z "$SETUP_CLICK" ] && { wait $R; R=""; tail -3 "$L/setup.log" | cut -c1-200; exit 0; }
+  for _ in $(seq 60); do sleep 1; grep -q "shot -> .*setup1.png" "$L/setup.log" && break; done; grep -q "shot -> .*setup1.png" "$L/setup.log" || { echo "FAILED: the setup window draws nothing after a minute: is the screen asleep? WAKE_SCREEN=1"; exit 1; }
+  for _ in $(seq 24); do sleep 5; [ -n "$(ls -A generated 2>/dev/null)" ] || [ -d build-release ] && break; done; [ -d generated ] || [ -d build-release ] || { echo "FAILED: nothing started two minutes after the click"; exit 1; }
   for _ in $(seq 240); do sleep 5; grep -q "game config .*build-release" "$L/setup.log" && break; kill -0 $R 2>/dev/null || break; done; sleep 10
   grep -q "game config .*build-release" "$L/setup.log" && echo "built, and the game's window opened by itself: $(( $(date +%s) - T )) s" || { echo "FAILED: the game's window did not open"; tail -8 "$L/setup.log" | cut -c1-300; exit 1; }
   head -1 "$L/setup.log"; find . -maxdepth 2 -name settings.toml -exec grep -H "^volume\|^dir" {} \;; echo "tools beside the game: $(ls build-release/overlay_toolchain | wc -l)"; ls -la build-release/Rayman; echo "files under mods: $(find build-release/mods | wc -l | tr -d " ")"; du -sh .
