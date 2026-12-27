@@ -3,7 +3,7 @@
 # The new folder goes under remote/ (git and shared/remote.sh leave it alone): it weighs 1 GB.
 #  setup: unzip, open the program, first picture of the setup window. SETUP_CLICK="x,y" then clicks Generate & rebuild, and the game's window must open by itself.
 #    SETTING_CLICK="x,y" before it: the setup program is opened a first time, that point of its settings is clicked, and it is closed (rule C23).
-#    SETUP_OVER=1: the kit is unzipped over the folder of an older version, as a player who updates; then hd: its old pack must be made again by itself.
+#    SETUP_OVER=1: the kit is unzipped over the folder of an older version, as a player who updates; then hd: its old pack must be made again by itself. Its note has two lines: the button is at 374,763, not 374,783.
 #  settings: open the built program again and change one setting there (SETTING_CLICK="x,y"): the saves then move to build-release/saves.
 #  play: press PLAY in that window, then the plans: first menu to the end of level 1-1; close, start again, load the saved game.
 #  soak: press PLAY, then 30 minutes at normal speed (tools/run/soak.py). full30: setup, then soak, for a machine where nothing else runs.
@@ -42,6 +42,7 @@ setup) [ -e "$K" ] && [ -z "$SETUP_OVER" ] && { echo "$K exists"; exit 2; }; mkd
   [ -z "$SETUP_CLICK" ] && { wait $R; R=""; tail -3 "$L/setup.log" | cut -c1-200; exit 0; }
   for _ in $(seq 60); do sleep 1; grep -q "shot -> .*setup1.png" "$L/setup.log" && break; done; grep -q "shot -> .*setup1.png" "$L/setup.log" || { echo "FAILED: the setup window draws nothing after a minute: is the screen asleep? WAKE_SCREEN=1"; exit 1; }
   for _ in $(seq 24); do sleep 5; [ -n "$(ls -A generated 2>/dev/null)" ] || [ -d build-release ] && break; done; [ -d generated ] || [ -d build-release ] || { echo "FAILED: nothing started two minutes after the click"; exit 1; }
+  for _ in $(seq 60); do grep -q "shot -> .*setup2.png" "$L/setup.log" && break; sleep 1; done; sleep 1; cmp -s "$L/setup1.png" "$L/setup2.png" && { echo "FAILED: the click changed nothing in the window: look at $L/setup1.png for the place of the button"; exit 1; }
   for _ in $(seq 240); do sleep 5; grep -q "game config .*build-release" "$L/setup.log" && break; kill -0 $R 2>/dev/null || break; done; sleep 10
   grep -q "game config .*build-release" "$L/setup.log" && echo "built, and the game's window opened by itself: $(( $(date +%s) - T )) s" || { echo "FAILED: the game's window did not open"; tail -8 "$L/setup.log" | cut -c1-300; exit 1; }
   head -1 "$L/setup.log"; find . -maxdepth 2 -name settings.toml -exec grep -H "^volume\|^dir" {} \;; echo "tools beside the game: $(ls build-release/overlay_toolchain | wc -l)"; ls -la build-release/Rayman; echo "files under mods: $(find build-release/mods | wc -l | tr -d " ")"; du -sh .
