@@ -36,13 +36,17 @@ State on 2026-12-27: version 0.2.2, after 0.2.1 of the day before. A script play
 | 0.2.2: 30 minutes in world 1 with HD: 49.75 pictures a second, slowest half minute 49.71, 0 sound gaps, processor 53 % of one core, memory 1.3 GB at the start, 1.4 at the end, 1.5 at most; 22.4 of 22.5 million draws HD | the same installed kit |
 | 0.2.2: the pack made over the one of 0.2.1. Stopped in the AI step, the old pack is whole; started again, it goes on from there. 1010 pictures, 139 changed, none of the AI's | Mac mini, command line |
 | 0.2.2 unzipped over an installed 0.2.1, at the same place. 0.2.1: set up, HD pack made, level 1-1 played, a game saved and the volume changed. Then **Generate & rebuild** in the setup window (61 s): the nine files of saves and settings are the same, the pack is made again by itself (156 s with PLAY; 1010 pictures, 139 changed, none of the old ones left where 0.2.2 changes them), the saved game loads, 87544 of 87544 draws HD in level 1-1, 0 unknown code, nothing interpreted | macOS trial kit of GitHub run 52117625467 over the 0.2.1 kit, put together again from its installed copy; Mac mini M6, hidden window. The AI program was there already |
+| 0.2.3 set up from the disc (112 s) with a Python that finds no certificate (two variables of the test hide them, as in a fresh Python from python.org): the setup downloads all its tools | trial kit of GitHub run 52189006839, Mac mini M6, hidden window |
+| 0.2.3 unzipped over the public 0.2.2, itself set up half an hour after the kit was made, the case where an update could keep the old program. The updated program is the one of the fresh setup: same size, 84 bytes differ (build time, identifier, signature). The nine files of saves and settings are the same, the pack is made again by itself (158 s with PLAY; 1010 pictures, 38 changed), the saved game loads, 87544 of 87544 draws HD in level 1-1, nothing interpreted | the same |
+| 0.2.3: a save state made by 0.2.2 loads, level 1-1 goes on | the same |
+| 0.2.3 unzipped over a copy of that 0.2.2 under another name, with a space in it: built (123 s), its window opens, saves and settings the same. Not played after that | the same |
 
 Corrected on 2026-12-27: up to 0.2.1 the script pressed the HD switch in the launcher for real, but not PLAY. An option of the test skipped the launcher at that step, so the installed
 program was started directly, with the settings that the launcher had saved. "PLAY shows them" above, the saved game and the 30 minutes are true of the program, not of the button. Pressed for real on 2026-12-27 in the installed public kit of 0.2.1,
 with its HD pack (MacBook Pro M1, hidden window): the game starts in that same program, 1010 of 1010 pictures loaded, first level reached, 87664 of 87664 draws HD there.
 
 Also found on 2026-12-27: the kits set up on the MacBook up to 0.2.1 had an empty `overlay_toolchain`. Its Python came from python.org and had no certificates, so the setup could not download that tool,
-and said it only in its window. The game then runs 0.02 % of its instructions in the interpreter, in place of none. No figure of 0.2.2 comes from such a copy. The correction is in the framework, for the next version.
+and said it only in its window. The game then runs 0.02 % of its instructions in the interpreter, in place of none. No figure of 0.2.2 comes from such a copy. Corrected in 0.2.3.
 
 An earlier run of 30 minutes, with large builds beside it on the same Mac, had 40 sound gaps in four moments.
 The first run of 30 minutes with HD on failed: 21 sound gaps, the longest 0.26 s, and a slowest half minute of 46.22. One came from the test itself, which stopped the game to
@@ -51,9 +55,6 @@ The Windows kit was unpacked and its program and tools started on a clean Window
 
 ## Not tested
 
-A folder moved or renamed after its installation cannot be built again ("emitters cmake configure failed"): CMake refuses a build folder that is no longer where it was made. Seen on 2026-12-27
-with a copy of 0.2.1. Corrected in the framework for 0.2.3: a moved copy of 0.2.1 was updated to 0.2.2 with the correction in its kit, in 75 s, on a Mac mini M6; 1019 files of saves,
-settings and HD pack the same before and after. To do again with the kit of 0.2.3, then this paragraph goes.
 Everything after the start of level 1-2, except the start of Bongo Hills; the ending, passwords of the other places, French and German after the start of level 1-1, saves made on the way, a real gamepad, the game on Windows and on Linux.
 
 ## Next, in this order
