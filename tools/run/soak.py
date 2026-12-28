@@ -38,7 +38,7 @@ while time.time() - t0 < float(sys.argv[1]) * 60:
     if now - last < 30: continue
     f, s, d = call('frame')['frame'], sound(), call('dispatch_stats'); v = (f - f1) / (now - last); slow = min(slow, v); n += 1
     rss = int(subprocess.check_output(['ps', '-o', 'rss=', '-p', pid], text=True)) // 1024
-    print(f'{now - t0:6.0f} s  {v:5.2f} a second  gaps {s[0] - s1[0]}  dropped {s[1] - s1[1]}  heard {(s[2] - s1[2]) / 44100:4.1f} s  unknown {d["miss_total"]}  {rss} MB  world {k[0]} level {k[1]} track {value("track")} lives {value("lives")}  load {os.getloadavg()[0]:.1f}  waiting for HD {(h := waiting()) - h1}', flush=True)
+    print(f'{time.strftime("%F %T")} {now - t0:6.0f} s  {v:5.2f} a second  gaps {s[0] - s1[0]}  dropped {s[1] - s1[1]}  heard {(s[2] - s1[2]) / 44100:4.1f} s  unknown {d["miss_total"]}  {rss} MB  world {k[0]} level {k[1]} track {value("track")} lives {value("lives")}  load {os.getloadavg()[0]:.1f}  waiting for HD {(h := waiting()) - h1}', flush=True)
     if v < 49: bad.append(f'{v:.1f} pictures a second at {now - t0:.0f} s')
     if s[0] != s1[0]: bad.append(f'{s[0] - s1[0]} sound gaps before {now - t0:.0f} s')
     if s[2] == s1[2]: bad.append(f'silence before {now - t0:.0f} s')
