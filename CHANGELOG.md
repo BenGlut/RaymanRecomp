@@ -2,7 +2,7 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
-## 0.2.3 (in work)
+## 0.2.3 (2026-12-28)
 
 - HD: fewer thin lines between two ground tiles. The step of colour over a joint now follows the one that the disc has, for textured ground too.
   Among the joints that are soft on the disc, those that are off by more than 2 levels of 255 go from 12.6 % to 5.1 %. The HD pack is made again, once.

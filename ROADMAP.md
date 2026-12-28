@@ -1,6 +1,6 @@
 # Roadmap
 
-State on 2026-12-27: version 0.2.2, after 0.2.1 of the day before. A script played it; no person has yet.
+State on 2026-12-28: version 0.2.3. A script played it; no person has yet.
 
 ## Proven, with where and how
 

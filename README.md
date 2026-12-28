@@ -129,7 +129,7 @@ xcode-select --install
 brew install cmake ninja python
 ```
 
-**Ubuntu 24.04** (tried on a fresh one with the kit of Micro Machines V3: the setup window opens and its first step passes; the whole build is not proven yet):
+**Ubuntu 24.04** (tried on a fresh one with the kit of Micro Machines V3: installed, built and started):
 
 ```bash
 sudo apt install build-essential cmake ninja-build pkg-config python3 zlib1g-dev \
