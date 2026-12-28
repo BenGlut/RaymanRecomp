@@ -65,7 +65,7 @@ count) plan() { sed -e 's/#.*//' "tools/run/plans/$1.txt" | tr '\n' ' '; }; C=0
   S="$(plan start)"; L1="$(plan level1)"; L1="${L1/until:level=2/hd:level_1-1 until:level=2}"; NOW="${COUNTS:-en fr de worlds}"
   for n in $NOW; do case $n in en) D="";; fr) D="D4 20";; de) D="D4 20 D4 20";; esac
     P="${S/\!language X4/$D 30 !count-$n X4} hd:start,_film_and_title_$n @new_game hd:menus_and_map_$n"
-    case $n in en) P="$P $L1 hd:between_1-1_and_1-2 100 R38 R+X16 R30 100 !count-1-2 hd:level_1-2";; worlds) P="$(plan start) @new_game hd:-"; for w in ${WORLDS:-1 2 3 4 5 6}; do M=R60; [ $w = 6 ] && M=100; P="$P go:$w.1 until:ingame=1:3000:X 30 hd:- 200 $M 100 is:world=$w is:ingame=1 !count-w$w hd:world_$w,_level_1 level:0 until:ingame=0:900: 900"; done;; *) P="$P until:ingame=1:3000:X 30 hd:- 200 R60 100 !count-level-$n hd:level_1-1_$n";; esac
+    case $n in en) P="$P $L1 hd:between_1-1_and_1-2 100 R38 R+X16 R30 100 !count-1-2 hd:level_1-2";; worlds) P="$(plan start) @new_game hd:-"; for w in ${WORLDS:-1 2 3 4 5 6}; do M="200 R60 100"; [ $w = 6 ] && M="100 40 20"; P="$P go:$w.1 until:ingame=1:3000:X 30 hd:- $M is:world=$w is:ingame=1 !count-w$w hd:world_$w,_level_1 level:0 until:ingame=0:900: 900"; done;; *) P="$P until:ingame=1:3000:X 30 hd:- 200 R60 100 !count-level-$n hd:level_1-1_$n";; esac
     ( play "count-$n" "$P" ) || C=1; done; exit $C;;
 plan) play plan "$4";;
 soak) for _ in $(seq 600); do port || break; sleep 1; done; port && { echo "port 4374 is in use"; exit 1; }
