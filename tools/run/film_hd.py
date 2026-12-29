@@ -27,6 +27,8 @@ def smaller(path):
 SOUND = os.environ.get('FILM_SOUND', 'yes'); packer = ThreadPoolExecutor(3); jobs = []
 tap = lambda: call('audio_wav', path=f'{W}/logs/one.wav', tap=0, start=-1, count=1)['tap_total']
 pilot.scene(os.environ.get('FILM_BEFORE')); places = []
+if os.environ.get('FILM_WINDOW'):        # a window taller than the screen: macOS refuses it at the start, not afterwards
+    w, h = map(int, os.environ['FILM_WINDOW'].split('x')); print('window:', call('window_size', w=w, h=h)); pilot.step(2)
 time.sleep(3)                       # the program writes "Loaded slot 2" over the picture for 2 seconds of the clock; the game itself is paused
 for i, k in enumerate(keys[:last]):
     if i >= first and SOUND != 'only':
