@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """film_hd.py <folder> <buttons.txt> [first picture] [pictures]: the buttons of a take of film.py played again from power-on, and every picture kept as the window
 shows it (f0000.png and up). FILM_BEFORE=<buttons of level 1-1>: the take is of level 1-2 (scout.py); FILM_BEFORE=level:9: of 1-9. Run it twice through run.sh with PSX_X_DEBUG_PAUSE=1 and GAME_RES=4x, once with GAME_HD=<pack>: same buttons, same guest frames.
+Both with GAME_HD=<pack> and FILM_HD_OFF=1 for the original: a program that loads no pack boots faster and reaches the level on another frame.
 places.txt has the guest frame and where Rayman is at each picture: the two files must be equal (cmp). sound.wav is the game's sound of the same pictures.
 FILM_SOUND=no: no sound, for a player's program (since 0.2.2 it keeps no history of it). FILM_SOUND=only: the sound and places.txt, no picture, from a program built from the same
 sources with -DPSX_DEBUG_TOOLS=ON: an equal places.txt says it is the same play."""
@@ -27,6 +28,9 @@ def smaller(path):
 SOUND = os.environ.get('FILM_SOUND', 'yes'); packer = ThreadPoolExecutor(3); jobs = []
 tap = lambda: call('audio_wav', path=f'{W}/logs/one.wav', tap=0, start=-1, count=1)['tap_total']
 pilot.scene(os.environ.get('FILM_BEFORE')); places = []
+if os.environ.get('FILM_HD_OFF'):        # the original pictures from a run that started as the HD one did: the pack is loaded, its pictures are not used
+    r = call('hd_textures', replacements=0)
+    if not r.get('ok'): sys.exit(f'FAILED: {r}')
 if os.environ.get('FILM_WINDOW'):        # a window taller than the screen: macOS refuses it at the start, not afterwards
     w, h = map(int, os.environ['FILM_WINDOW'].split('x')); print('window:', call('window_size', w=w, h=h)); pilot.step(2)
 time.sleep(3)                       # the program writes "Loaded slot 2" over the picture for 2 seconds of the clock; the game itself is paused
