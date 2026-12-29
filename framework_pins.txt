@@ -1,4 +1,4 @@
-psxrecomp=62bf0b6c (62bf0b6ce319fd473194b5cc437d7039b2799eb6) BenGlut/psxrecomp reference-pictures = kit-common-next-4 c0a9650d (kit-common of 0.2.3 with later repairs of the HD packs: copied pictures, screen reads at high resolution, uploads kept beside a save state, holes with a filter) + 1 commit: pictures that a game sends in pieces are painted from reference pictures of the HD pack.
+psxrecomp=fb6d3460 (fb6d3460f93317b8d75ad62931eb89c0eb4a418c) BenGlut/psxrecomp reference-pictures = kit-common-next-4 c0a9650d (kit-common of 0.2.3 with later repairs of the HD packs: copied pictures, screen reads at high resolution, uploads kept beside a save state, holes with a filter) + 2 commits: pictures that a game sends in pieces are painted from reference pictures of the HD pack, and a 16bpp draw over cleared margins around a picture uses the picture.
 recomp-ui=c40e9d5 (c40e9d59d172b690ccc05fec3c3f59acc91ba279) BenGlut/recomp-ui micro-machines-v3-kit = upstream 298a4c5 + 1 commit
 recomp-net=c28e239 (c28e2391e2f2cb639c08b2ff24bb030248b8cd4f)
 retcomm-rbengine=28a2a47 (28a2a472986a7d692d0378a22e756b0936413507)
