@@ -55,6 +55,9 @@ PS1_Music_Complete_data 0x801FAB80, PS1_CurTrack 0x801FC6E0, ray 0x801F8E50, xma
   of level 1-9 kept a line. Of the 18373 joints with a step under 20 on the disc, by use: 12.6 % off by more than 2 levels with 0.2.2, 5.1 % now; by more than 4: 3.0 % and 0.9 %.
   What is left is mostly a drawing that does not go on from one tile to the other: no colour can mend that.
 - The outline of a tile follows all its uses on the maps: a dot goes only when nine uses in ten want it away. Before that, small holes showed between two tiles.
+- A backdrop file (`IMA/FND/*.XXX`, first block; `FND/NWORLD.R16`, the map of the worlds, is the same without the block table) is 8 bytes (`04 04`, width and
+  height in dots, 16 bits each, 0, kind), then the picture in strips 64 dots wide, 16 bit, one strip after the other. Read on 2026-12-29 by drawing four of them.
+  `MONF5` is another thing: its header says 2 by 342. The vignettes `*.R16` have no header.
 - The backgrounds (`IMA/FND`) and the full-screen pictures (`*.R16`, `PRE.XXX`, `VAC.XXX`) are no textures: the game writes the first in blocks of 64 dots, 16 bit, into the picture on screen, at every frame. The texture packs of
   psxrecomp do not reach them, so they stay as they are. In the first level, 15312 blocks were sent with only 28 different contents: it scrolls by moving whole blocks.
 - Counted in the running game (macOS, start, menus, map, first level, in English): 52 pairs of sheet and colours drawn, 52 with an HD picture. Of 299120 textured
