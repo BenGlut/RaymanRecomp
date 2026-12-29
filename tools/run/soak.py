@@ -19,7 +19,7 @@ for _ in range(120):
     except (OSError, ValueError): time.sleep(0.5)
 else: sys.exit('FAILED: the debug server never answered')
 random.seed(1995); pid = subprocess.check_output(['lsof', '-t', '-iTCP:4374', '-sTCP:LISTEN'], text=True).split()[0]
-print('video:', call('vblank_rate')); [(time.sleep(1), sound()) for _ in range(36)]; press('X'); T0 = time.time()
+print('video:', call('vblank_rate'), 'dithering:', call('dithering').get('mode')); [(time.sleep(1), sound()) for _ in range(36)]; press('X'); T0 = time.time()
 while value('ingame') != 1:
     if time.time() - T0 > 240: shot('stuck'); sys.exit(f'FAILED: no level after 4 minutes, menu {value("menu")}')
     press('X' if value('menu') else 'S', rest=1.2)

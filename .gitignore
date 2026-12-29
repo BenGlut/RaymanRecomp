@@ -101,3 +101,6 @@ starvation_dump.jsonl
 /saves-test/
 *.sbi
 /remote/
+
+# pictures of the game for the public page: never committed
+/hero/
