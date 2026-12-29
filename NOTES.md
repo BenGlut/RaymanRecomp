@@ -58,8 +58,14 @@ PS1_Music_Complete_data 0x801FAB80, PS1_CurTrack 0x801FC6E0, ray 0x801F8E50, xma
 - A backdrop file (`IMA/FND/*.XXX`, first block; `FND/NWORLD.R16`, the map of the worlds, is the same without the block table) is 8 bytes (`04 04`, width and
   height in dots, 16 bits each, 0, kind), then the picture in strips 64 dots wide, 16 bit, one strip after the other. Read on 2026-12-29 by drawing four of them.
   `MONF5` is another thing: its header says 2 by 342. The vignettes `*.R16` have no header.
-- The backgrounds (`IMA/FND`) and the full-screen pictures (`*.R16`, `PRE.XXX`, `VAC.XXX`) are no textures: the game writes the first in blocks of 64 dots, 16 bit, into the picture on screen, at every frame. The texture packs of
+- Until 0.3.0: the backgrounds (`IMA/FND`) and the full-screen pictures (`*.R16`, `PRE.XXX`, `VAC.XXX`) are no textures: the game writes the first in blocks of 64 dots, 16 bit, into the picture on screen, at every frame. The texture packs of
   psxrecomp do not reach them, so they stay as they are. In the first level, 15312 blocks were sent with only 28 different contents: it scrolls by moving whole blocks.
+- Since 0.3.0 the HD pack holds them too (framework: BenGlut/psxrecomp, branch `reference-pictures`):
+  a backdrop reaches the screen in blocks of 64 dots, cut anywhere in the picture, so the pack carries the whole picture with its own dots in a PNG chunk (`psRf`,
+  entry `-fffffffd`) and each upload is looked for in these dots (level 1-1: 28 different blocks, each found in 0.1 ms at most). A full-screen picture sent to the
+  screen is matched whole. The story pictures are sent off screen and drawn as strips of 8 x 256 dots that run past the picture into zeros; a 16-bit zero is not
+  drawn, so the strips are composed from the picture alone. Each layer of a backdrop is enlarged alone, and a layer whose two sides join on the disc is
+  enlarged with its sides wrapped: without that a line showed where it repeats (level 4-1, every 192 dots, read from a picture with and without HD).
 - Counted in the running game (macOS, start, menus, map, first level, in English): 52 pairs of sheet and colours drawn, 52 with an HD picture. Of 299120 textured
   draws 14216 have none: all of them are full-screen pictures of 16 bits that the game cuts into cells between two screens. In the level itself every draw has one.
   French: 30 pairs of 30. German: 33 of 33 (language menu, map, first level, pause).

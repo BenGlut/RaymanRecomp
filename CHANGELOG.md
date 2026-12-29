@@ -2,6 +2,15 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
+## 0.3.0 (unreleased)
+
+- HD: the far backdrops of the levels and the map of the worlds are in HD. The game draws them in blocks of 64 dots while it scrolls;
+  each block is now found in the whole picture that the HD pack carries. A backdrop that repeats from side to side shows no line where it does.
+- HD: the full-screen pictures are in HD: the anti-piracy notice, the language menu, the publisher's and the game's title screens, the story
+  picture before the first level. The films stay original.
+- The HD pack is made again, once, at the next start with HD on: about 5 minutes on a Mac mini M4, about 370 MB (313 before).
+- With HD on the game takes more memory: 1.5 to 1.7 GB in the first level (4x, 20 minutes, Mac mini M4), at the same speed.
+
 ## 0.2.3 (2026-12-28)
 
 - HD: fewer thin lines between two ground tiles. The step of colour over a joint now follows the one that the disc has, for textured ground too.

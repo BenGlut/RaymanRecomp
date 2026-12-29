@@ -222,7 +222,8 @@ def backdrops(disc, arts, sheets):
         w, h, dots = found; put = {}; cuts = layers(parts[1], h) if level else [0, h]
         shown = [v or 0x8000 for v in struct.unpack('<%dH' % (w * h), dots)]        # no dot is a hole here: the game copies them into the picture
         for top, end in zip(cuts, cuts[1:]):
-            put.update({(x, y + top, tw, th): n for (x, y, tw, th), n in d.direct(w, end - top, shown[top * w:end * w], arts).items()})
+            part = shown[top * w:end * w]; wrap = d.opposite(part, w, end - top)[0]     # a layer that scrolls round: its two sides join on the disc
+            put.update({(x, y + top, tw, th): n for (x, y, tw, th), n in d.direct(w, end - top, part, arts, wrap=wrap).items()})
         sheets[zlib.crc32(dots)] = dict(w=w, h=h, data=struct.pack('<%dH' % (w * h), *shown), put={(2, None): put},
                                        index=None, finish=functools.partial(as_reference, w, h, dots))
 

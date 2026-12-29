@@ -25,7 +25,7 @@
   <img src="docs/readme/hero.webp" alt="Rayman in the first level, the original textures on the left and the HD ones on the right" width="760">
 </p>
 
-<p align="center"><sub>Recorded from this port: the same run with <a href="#hd-textures">HD textures</a> off and on. The far backdrop stays original.</sub></p>
+<p align="center"><sub>Recorded from this port: the same run with <a href="#hd-textures">HD textures</a> off and on. Recorded with 0.2: the far backdrop, in HD since 0.3.0, is original here.</sub></p>
 
 <div align="center">
 
@@ -179,12 +179,12 @@ Every key can be changed in the launcher's **Controller** page.
 
 ## HD textures
 
-The game can draw its ground, its objects and its characters 4 times larger. The pictures are made on your computer, from your
-own disc: none is in the kit.
+The game can draw its ground, its objects, its characters, its backdrops and its full-screen pictures 4 times larger. The pictures
+are made on your computer, from your own disc: none is in the kit. The films stay original.
 
 1. In the launcher, open **MODS** and turn on **HD Textures (from your disc)**. It is off by default.
-2. Wait for the progress bar, once: 8 minutes on a MacBook Pro M1 with the AI's download (0.2.1), 3 and a half on a Mac mini M4 that had it already.
-   It needs 300 MB of disk.
+2. Wait for the progress bar, once: about 5 minutes on a Mac mini M4 that has the AI program already, a few more to download it.
+   It needs about 370 MB of disk.
 3. Click **▶ PLAY**.
 
 Two passes make them. The first rounds the outlines. The second is an AI, [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN):
@@ -196,12 +196,11 @@ longer want it.
 
 Good to know:
 
-- The game takes up to 1.5 GB of memory with HD on (0.2.2, Mac mini M4, 30 minutes in the first world), and 0.3 GB with HD off (4 minutes in the first level).
+- The game takes up to 1.7 GB of memory with HD on (0.3.0, Mac mini M4, 20 minutes in the first level), and 0.3 GB with HD off (0.2.2, 4 minutes in the first level).
 - A script went through all 81 levels in the order of the game. In 70 of them everything that is drawn from a texture was in HD; the lowest of the other 11 is 94.7 %.
   In 7 (1-5, 1-9, 1-12, 2-14, 4-1, 4-8, 5-1) a full-screen picture came up during the count. In 2-10 and 2-12 to 2-15 we think that it is a single dot, which the
   game reads from the picture on screen and not from the disc.
 - Heavy work beside the game (a large build, for example) can cause short sound gaps.
-- The far backdrops and the full-screen pictures (loading screens, transitions) stay original.
 - A few thin lines, one dot wide, can show between two ground tiles.
 - It needs OpenGL and an internal resolution of 4x or more, which are the normal settings.
 

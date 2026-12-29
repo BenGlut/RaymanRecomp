@@ -66,11 +66,7 @@ Each step is finished when it is proven, and written in the table above with whe
 2. **French and German**: the menus and the start of the first level are proven. Left: the texts of the later levels.
 3. **One level of each other world**, then the last boss and the ending.
 4. **A person plays**, with a real gamepad. Windows and Linux with a real disc: players' reports.
-5. **HD for the far backdrops and the full-screen pictures**: the framework has no way to replace a 16-bit picture that the game writes straight to
-   the screen. It is a proposal to make to psxrecomp first.
 
 Studies, without a date:
 
-- HD for the backgrounds and the full-screen pictures: the game writes them straight into the picture on screen, so psxrecomp must learn it first.
-  It looks possible: the first level sends its backdrop in blocks, 15312 of them with only 28 different contents, and psxrecomp already computes a signature of each.
 - 16:9 is not planned: this is a 2D game, and what is outside the picture may not be drawn at all.
