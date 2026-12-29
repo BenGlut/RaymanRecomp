@@ -88,7 +88,8 @@
 | <img src="docs/readme/i-region.svg" width="24" height="24" alt=""> | **Languages** | English was played. In French and German, the menu, the map and the start of the first level were tested |
 | <img src="docs/readme/i-disc.svg" width="24" height="24" alt=""> | **BIOS** | None to find: the free OpenBIOS is built in |
 
-This is an **early version**. A script played it on macOS (Apple Silicon); no person has played it yet, and a real controller
+This is an **early version**. A script played it on macOS (Apple Silicon), and the start of the first level on a Windows 11 PC
+(Core i5-6500, Intel HD Graphics 530; speed and sound were not measured there); no person has played it yet, and a real controller
 is not tested. [ROADMAP.md](ROADMAP.md) lists every check and what comes next. Tell us how far you get:
 [open an issue](https://github.com/BenGlut/RaymanRecomp/issues) with your system and the place in the game.
 
@@ -100,7 +101,7 @@ is not tested. [ROADMAP.md](ROADMAP.md) lists every check and what comes next. T
 |:---:|:---:|:---:|
 | Apple Silicon (M1 or newer) | Windows 10 / 11, 64-bit | x64 |
 | `…-macos-arm64.zip` | `…-windows-x64.zip` | `…-linux-x64.zip` |
-| **Played by a script** | Built and checked automatically, not yet played | Built automatically, not yet played |
+| **Played by a script** | Built from the kit on a Windows 11 PC; the start of the first level played | Built automatically, not yet played |
 
 All three are on the **[latest release page](https://github.com/BenGlut/RaymanRecomp/releases/latest)**. Unzip yours into a
 folder of its own, for example `Documents/Rayman`.
