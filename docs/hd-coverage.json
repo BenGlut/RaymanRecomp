@@ -1,27 +1,27 @@
 {
- "version": "0.2.3",
- "counter": "matched_draws",
- "compared": {
-  "0.2.3: 30 minutes in world 1, from the kit": [22806214, 22806214]
- },
- "where": "The scenes named 0.2.3 were counted with the installed trial kit of 0.2.3 on a Mac mini M6, OpenGL 4x, both passes, by applied_draws (matched_draws is the same number in the 30 minutes). The scenes named 0.2.1 are the 81 levels in the order of the game, counted by matched_draws with 0.2.1 on a Mac mini M4; the pack still has the same 1010 names, 0.2.3 only draws the joints of the ground tiles again, so they were not counted again. In 2-18, 4-13 and 5-12, entered directly from the map, the moves led to another level.",
+ "version": "0.3.0",
+ "counter": "applied_draws",
+ "where": "The scenes named 0.3.0 were counted on 2026-12-30 with the macOS kit of 0.3.0 (commit b339948), installed over 0.2.3, on a Mac mini M4, OpenGL 4x, both passes. Backdrops reach the screen as copies, not draws, so these counts do not include them: they were looked at on pictures of a level of each world. The 81 levels below were counted with 0.2.1 (matched_draws); the textures of the pack have the same names, they were not counted again.",
  "scenes": {
-  "0.2.3: start en": [48902, 49382],
-  "0.2.3: menus and map en": [102306, 106594],
-  "0.2.3: level 1-1 en": [429786, 439234],
-  "0.2.3: between 1-1 and 1-2": [65792, 65792],
-  "0.2.3: level 1-2 en": [76196, 76196],
-  "0.2.3: start fr": [63782, 64262],
-  "0.2.3: menus and map fr": [116672, 120960],
-  "0.2.3: level 1-1 fr": [143232, 143232],
-  "0.2.3: start de": [61234, 61714],
-  "0.2.3: menus and map de": [125336, 129624],
-  "0.2.3: level 1-1 de": [143232, 143232],
-  "0.2.3: level 2-1": [86394, 86394],
-  "0.2.3: level 3-1": [103288, 103288],
-  "0.2.3: level 4-1": [98336, 98336],
-  "0.2.3: level 5-1": [105816, 105816],
-  "0.2.3: level 6-1": [45766, 45766],
+  "0.3.0: start en": [48905, 49140],
+  "0.3.0: menus and map en": [102278, 106594],
+  "0.3.0: level 1-1": [433522, 439234],
+  "0.3.0: between 1-1 and 1-2": [66074, 66074],
+  "0.3.0: level 1-2": [76196, 76196],
+  "0.3.0: start fr": [63891, 64126],
+  "0.3.0: menus and map fr": [132176, 136492],
+  "0.3.0: level 1-1 fr": [143230, 143232],
+  "0.3.0: start de": [61375, 61610],
+  "0.3.0: menus and map de": [125304, 129624],
+  "0.3.0: level 1-1 de": [143230, 143232],
+  "0.3.0: first level of world 1": [143230, 143232],
+  "0.3.0: first level of world 2": [86394, 86394],
+  "0.3.0: first level of world 3": [103288, 103288],
+  "0.3.0: first level of world 4": [98336, 98336],
+  "0.3.0: first level of world 5": [105816, 105816],
+  "0.3.0: first level of world 6": [45788, 45788]
+ },
+ "levels_in_order_0_2_1": {
   "0.2.1: start de": [60796, 61276],
   "0.2.1: menus and map de": [125808, 130096],
   "0.2.1: level de": [239382, 248830],
@@ -202,20 +202,21 @@
  "files": {
   "looked_at": 236,
   "with_pictures": 163,
-  "read_by_the_tool": 90
+  "read_by_the_tool": 148
  },
  "left_out": [
-  "Backdrops (30 files IMA/FND): 16 bit pictures that the game writes straight into the picture on screen, not a texture. The drawings that move in front of them are in the pack.",
-  "Full-screen and story pictures (32 files .R16, VAC.XXX, PRE.XXX): 16 bits, no colour table. Between two screens the game cuts them into cells that count as draws: these are the draws without an HD picture, 4288 or 9448 at a time, in the menus, before a level, and in levels 1-5, 1-9, 1-12, 2-14, 4-1, 4-8 and 5-1.",
   "Films (8 files .STR): video.",
+  "Five files VIG_PR1.R16 to VIG_PR5.R16: the pictures of PRE.XXX again, each one dot short. The pack has those of PRE.XXX; if the game shows one of the five files, it may stay original. No test saw them on screen.",
+  "MONF5.XXX: its header is not the one of a picture (2 by 342 dots); it is not read.",
   "The program (SLES_000.49) holds the debug font of the Sony library, which the game was never seen to draw. It also draws rain and snow itself, nine pictures of 8 x 8 dots: they are in the pack.",
   "The other 73 files hold no picture: 50 of music (CD audio), 15 of sounds, 3 texts of the credits, 5 of tables and text.",
-  "Levels 2-10 and 2-12 to 2-15, 406 to 1404 draws: we think that it is one dot, which the game reads from the picture on screen and not from the disc."
+  "Between two screens some draws stay without an HD picture: 4316 in the menus and map (4 %), 5712 before level 1-1. We have not identified them.",
+  "Levels 2-10 and 2-12 to 2-15, 406 to 1404 draws (0.2.1): we think that it is one dot, which the game reads from the picture on screen and not from the disc."
  ],
  "passes": {
-  "both": 837,
+  "both": 897,
   "first_only": 173,
-  "original": 62,
-  "why": "173 pictures hold palette numbers, not colours, so that one picture follows every palette of the game (nine of them are the drops of rain and snow, 8 x 8 dots): the AI works on colours. The 62 originals are the 30 backdrops and the 32 full-screen pictures of left_out."
+  "original": 5,
+  "why": "173 pictures hold palette numbers, not colours, so that one picture follows every palette of the game (nine of them are the drops of rain and snow, 8 x 8 dots): the AI works on colours. The 5 originals are the VIG_PR files of left_out; the films are apart."
  }
 }
