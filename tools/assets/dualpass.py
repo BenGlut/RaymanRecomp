@@ -649,14 +649,15 @@ def opposite(col, w, h):
     if col.count(0) * 10 > w * h: return False, False
     return w >= 8 and join([(0, y) for y in range(h)], (1, 0), (w - 1, 0)), h >= 8 and join([(x, 0) for x in range(w)], (0, 1), (0, h - 1))
 
-def direct(w, h, px, arts, size=64):
+def direct(w, h, px, arts, size=64, wrap=False):
     """a picture of 16 bits a dot, px = its colours, cut into drawings of at most 256 colours that see each other -> put, for mode 2. The dots that are
-    0 stay empty: give 0x8000 for black where the game shows the picture without drawing it"""
+    0 stay empty: give 0x8000 for black where the game shows the picture without drawing it. wrap: the game repeats the picture from left to right
+    (a scrolling background): the drawings at one side then see the dots of the other, and no line shows where it repeats"""
     put = {}; todo = [(x, y, min(size, w - x), min(size, h - y)) for y in range(0, h, size) for x in range(0, w, size)]
     while todo:
         x, y, tw, th = todo.pop(0); col = [c for r in range(y, y + th) for c in px[r * w + x:r * w + x + tw]]; pal = sorted(set(col))
         if len(pal) > 256: a, b = tw - tw // 2, th - th // 2; todo += [(x + i, y + j, m, n) for j, n in ((0, b), (b, th - b)) for i, m in ((0, a), (a, tw - a))]; continue
-        at = {c: n for n, c in enumerate(pal)}; clamp = lambda v, n: min(max(v, 0), n - 1); xs = [clamp(v, w) for v in range(x - REACH, x + tw + REACH)]
+        at = {c: n for n, c in enumerate(pal)}; clamp = lambda v, n: min(max(v, 0), n - 1); xs = [v % w if wrap else clamp(v, w) for v in range(x - REACH, x + tw + REACH)]
         put[x, y, tw, th] = len(arts)
         arts.append(Art(tw, th, bytes(at[c] for c in col), tuple(pal), [px[clamp(r, h) * w + v] for r in range(y - REACH, y + th + REACH) for v in xs], REACH, flat=False))
     return put

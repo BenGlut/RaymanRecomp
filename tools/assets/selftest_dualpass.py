@@ -135,6 +135,14 @@ def test_direct(tmp):
     assert all(len(a.pal) <= 256 for a in arts) and len(arts) > 4 and sum(k[2] * k[3] for k in put) == w * h
     assert all(arts[n].pal[arts[n].px[r * k[2] + q]] == many[(k[1] + r) * w + k[0] + q] for k, n in put.items() for r in range(k[3]) for q in range(k[2]))
 
+def test_direct_wrap(tmp):
+    """a picture that the game repeats from left to right: its sides see each other, and nothing else changes"""
+    w, h = 80, 8; px = [0x8000 | x % 32 for y in range(h) for x in range(w)]; plain, round_ = [], []
+    assert d.direct(w, h, px, plain) == d.direct(w, h, px, round_, wrap=True)
+    W = 64 + 2 * d.REACH; assert plain[0].around[d.REACH * W] == px[0] and round_[0].around[d.REACH * W] == px[w - d.REACH]
+    assert plain[1].around[d.REACH * (16 + 2 * d.REACH) + 16 + d.REACH] == px[w - 1] and round_[1].around[d.REACH * (16 + 2 * d.REACH) + 16 + d.REACH] == px[0]
+    assert [(a.w, a.h, a.px, a.pal) for a in plain] == [(a.w, a.h, a.px, a.pal) for a in round_]
+
 def test_resume(tmp):
     """a run that is stopped during the AI: the next one asks only for the pages that are missing, and gives the same pictures"""
     import copy
@@ -197,7 +205,7 @@ def test_thin(tmp):
 if __name__ == '__main__':
     if len(sys.argv) > 1: d.run(TOOL)
     else:
-        with tempfile.TemporaryDirectory() as t: test(t); test_textures(t); test_kinds(t); test_follow(t); test_soft(t); test_direct(t); test_thin(t)
+        with tempfile.TemporaryDirectory() as t: test(t); test_textures(t); test_kinds(t); test_follow(t); test_soft(t); test_direct(t); test_direct_wrap(t); test_thin(t)
         with tempfile.TemporaryDirectory() as t: test_resume(t)
         with tempfile.TemporaryDirectory() as t: test_finish(t)
         print('dualpass.py: OK')
