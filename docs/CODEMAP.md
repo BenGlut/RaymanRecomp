@@ -95,7 +95,7 @@ Version 0.3.0. psxrecomp fb6d3460f9; recomp-ui c40e9d59d1
 - [prepare_disc] out_dir="disc"; bin_name="Rayman (Europe) (En,Fr,De) (Track 01).bin"; cue_name="Rayman (Europe) (En,Fr,De).cue"; boot_exe="SLES_000.49"; known_sizes=[182715120]; known_md5=[; known_sha1=[; known_crc32=[
 - [recompiler] seeds="seeds/ghidra_funcs.txt"; out_dir="generated"; strict=true
 - [runtime] window_title="Rayman Recompiled"; memcard_dir="saves"; overlay_cache=true
-- [video] renderer="opengl"; aspect_ratio="4:3"
+- [video] renderer="opengl"; aspect_ratio="4:3"; dithering="off"
 - [controller] default_mode="digital"
 - [netplay] require_cue=true; required_tracks=51; required_disc_fp="d7fc8cb62493a8b943b19d73fcf55d9781bbfa20083
 
@@ -171,10 +171,10 @@ A line `{1: a, 2: b}[DISC]` gives the address in each edition of the table above
   - 39: - `LET2.IMG` goes to page 6, row 226 in the European program (0x8013E890); the decompilation has another version of the game and says page 7, row 80.
   - 46: backdrop's file (`IMA/FND`, second block; table n goes to row 503 - n), and the program says which file a level has (0x801C35C8, one number a level, 30 a
   - 47: world; files at 0x801C5E8C, 36 bytes each). Only backdrops of kind 6 and up (byte 7 of the first block) use them; seven files of other kinds have an
-  - 90: - Tiles that lost their HD pictures (0.2.0, from about the tenth level of a world on): the game saves 320 x 256 words of video memory at (704,0) (`0x801A4668`) and puts them back in
-  - 101: - Rain and snow are in no file: the program writes nine drawings of 8 x 8 dots on its stack (`0x801446DC`) and sends them to (320,0). `rayman_gfx.drops` runs those instructions
-  - 117: - Passwords of the European disc are not those of the American one: same tables (0x801C06B4), other places. As (letter, bit), low bit first:
-  - 119: bit 0 of letter 9-i. Found by running the disc's own check (0x8012FB2C, 0x8012FFC4) outside the game. `password:4` of pilot.py types one.
+  - 92: - Tiles that lost their HD pictures (0.2.0, from about the tenth level of a world on): the game saves 320 x 256 words of video memory at (704,0) (`0x801A4668`) and puts them back in
+  - 103: - Rain and snow are in no file: the program writes nine drawings of 8 x 8 dots on its stack (`0x801446DC`) and sends them to (320,0). `rayman_gfx.drops` runs those instructions
+  - 119: - Passwords of the European disc are not those of the American one: same tables (0x801C06B4), other places. As (letter, bit), low bit first:
+  - 121: bit 0 of letter 9-i. Found by running the disc's own check (0x8012FB2C, 0x8012FFC4) outside the game. `password:4` of pilot.py types one.
 - `tools/assets/rayman_gfx.py`
   - 14: FND_FILES, FND_OF_LEVEL = 0x801C5E8C, 0x801C35C8 # in the European program: the files of the backdrops, 36 bytes each; one number for each level, 30 a world
   - 102: DROPS, LOAD_IMAGE = 0x801446DC, 0x801BC5F8 # in the European program: the routine that draws the drops and flakes, and Sony's copy to the video memory

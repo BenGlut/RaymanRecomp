@@ -60,6 +60,8 @@ PS1_Music_Complete_data 0x801FAB80, PS1_CurTrack 0x801FC6E0, ray 0x801F8E50, xma
   `MONF5` is another thing: its header says 2 by 342. The vignettes `*.R16` have no header.
 - Until 0.3.0: the backgrounds (`IMA/FND`) and the full-screen pictures (`*.R16`, `PRE.XXX`, `VAC.XXX`) are no textures: the game writes the first in blocks of 64 dots, 16 bit, into the picture on screen, at every frame. The texture packs of
   psxrecomp do not reach them, so they stay as they are. In the first level, 15312 blocks were sent with only 28 different contents: it scrolls by moving whole blocks.
+- Dithering (2026-12-29, Mac mini M4, HD 4x, `PSX_DITHERING=0|1|2`, same frames): the levels 1-1, 3-1 and 4-1 and the world map give the same pictures in the
+  three modes; the shaded screen "use memory card / use password" shows the console's 4x4 grid with `on` and fine lines with `fine`. game.toml sets `off`.
 - Since 0.3.0 the HD pack holds them too (framework: BenGlut/psxrecomp, branch `reference-pictures`):
   a backdrop reaches the screen in blocks of 64 dots, cut anywhere in the picture, so the pack carries the whole picture with its own dots in a PNG chunk (`psRf`,
   entry `-fffffffd`) and each upload is looked for in these dots (level 1-1: 28 different blocks, each found in 0.1 ms at most). A full-screen picture sent to the

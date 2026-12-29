@@ -43,6 +43,8 @@ overlay_cache = true
 [video]
 renderer = "opengl"
 aspect_ratio = "4:3"
+# The console's 4x4 dithering pattern is 4 dots wide at 4x: a grid on the shaded screens of the menus. The levels do not use it.
+dithering = "off"
 
 [controller]
 default_mode = "digital"

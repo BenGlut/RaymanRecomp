@@ -8,6 +8,8 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
   each block is now found in the whole picture that the HD pack carries. A backdrop that repeats from side to side shows no line where it does.
 - HD: the full-screen pictures are in HD: the anti-piracy notice, the language menu, the publisher's and the game's title screens, the story
   picture before the first level. The films stay original.
+- The shaded backgrounds of the menus are smooth: the console's dithering pattern, a grid of large dots at 4x, is now off (a choice of the
+  player in the launcher keeps priority).
 - The HD pack is made again, once, at the next start with HD on: about 5 minutes on a Mac mini M4, about 370 MB (313 before).
 - With HD on the game takes more memory: 1.5 to 1.7 GB in the first level (4x, 20 minutes, Mac mini M4), at the same speed.
 
