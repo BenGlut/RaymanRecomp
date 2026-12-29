@@ -217,7 +217,9 @@ def test_alpha():
 
 def test_engine(tmp):
     """tiles, graph and transparency together, on a small made-up model, against the picture made in one piece by levraigreg's reference"""
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ci')); import reference
+    ci = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ci')
+    if not os.path.isfile(os.path.join(ci, 'reference.py')): return 'no ci/reference.py beside this copy'
+    sys.path.insert(0, ci); import reference
     data = made_up(SMALL); stem = pathlib.Path(tmp, 'small'); text = ['7767517', '0 0']
     for i, (n, c) in enumerate(SMALL): text += ['Convolution c%d 1 1 a b 0=%d 1=3 4=1 5=1 6=%d' % (i, n, n * c * 9)] + (['PReLU p%d 1 1 b a 0=%d' % (i, n)] if i < len(SMALL) - 1 else [])
     stem.with_suffix('.param').write_text('\n'.join(text) + '\n'); stem.with_suffix('.bin').write_bytes(data); m = dml.layers(data, SMALL); sizes = []

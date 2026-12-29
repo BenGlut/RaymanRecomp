@@ -106,6 +106,7 @@ def test_follow(tmp):
         px = bytes(1 + (x + y) // 5 for y in range(16) for x in range(16)); data = bytes(px[i] | px[i + 1] << 4 for i in range(0, 256, 2)); crc = zlib.crc32(data); at = (0, 0, 16, 16)
         for twin, put in (False, True), (True, True), (False, False):
             pal = tuple(0 if not i else 0x421 * (4 * ((i + 1) // 2 * 2 if twin else i)) for i in range(8)) + (0,) * 8; b = d.Art(16, 16, px, pal); assert (d.alike(b) is not None) == twin
+            assert d.alike(d.Art(16, 16, px, tuple(0x421 * i for i in range(16)))) is None, 'the steps of a gradient are not the same colour'
             sheets = {crc: dict(w=4, h=16, data=data, put={(0, pal): {at: 0}} if put else {}, index=(0, {at: 0}))}; out = os.path.join(tmp, 'both%d%d' % (twin, put)); work = out + '-w'; os.makedirs(out); os.makedirs(work); f = os.path.join(out, '%08x-index.png' % crc)
             with multiprocessing.Pool(1) as pool:
                 rows = d.pack_1([b], sheets, out, say, pool, 0, .1); one = d.read_png(f)[3][::4]; n, bad, err, _ = d.pack_2(TOOL, None, [b], sheets, rows, out, say, work, pool, .1, .2, .3); two = d.read_png(f)[3][::4]

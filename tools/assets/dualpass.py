@@ -546,12 +546,13 @@ def back(a, rows):
     return out
 
 def alike(a):
-    """the pairs of entries that look the same in the drawing's own palette, as a table of 256 x 256, or None when there is none. Another palette may
-    tell them apart, and the AI's picture cannot: there the entry of pass 1 stays"""
-    f = lambda c: (c == 0, c & 31, c >> 5 & 31, c >> 10 & 31); use = sorted(set(a.px)); col = {i: f(a.pal[i]) for i in use}; t = bytearray(65536); some = False
+    """the pairs of entries of the same colour in the drawing's own palette, as a table of 256 x 256, or None when there is none. Another palette may
+    tell them apart, and the AI's picture cannot: there the entry of pass 1 stays. Only the very same colour: entries one level apart are the steps of a
+    gradient, and pass 1's dots came back there (40 drawings of Tony Hawk 4, 11 with a second palette of the disc: 3.4 from the AI's own picture, 2.9 without)"""
+    f = lambda c: (c == 0, c & 0x7FFF); use = sorted(set(a.px)); col = {i: f(a.pal[i]) for i in use}; t = bytearray(65536); some = False
     for n, i in enumerate(use):
         for j in use[:n]:
-            if col[i][0] == col[j][0] and max(abs(p - q) for p, q in zip(col[i][1:], col[j][1:])) < 2: t[i << 8 | j] = t[j << 8 | i] = some = True
+            if col[i] == col[j]: t[i << 8 | j] = t[j << 8 | i] = some = True
     return bytes(t) if some else None
 
 def followed(a, dots, one):
