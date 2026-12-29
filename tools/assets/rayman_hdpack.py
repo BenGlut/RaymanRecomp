@@ -10,11 +10,13 @@ game's artwork. This tool contains no game data. The two passes are explained in
 Files read by psxrecomp: Hashes.ini + rayman-texture-replacements/TTTTTTTT-*.png, T = CRC-32 of the sheet that the game uploads.
   T-index.png     red = palette index: one picture follows every palette. Pass 1 only.
   T-PPPPPPPP.png  colours, for one palette (P = CRC-32 of the palette). It wins over T-index.
+  T-00000000.png  a full-screen picture, 16 bits a dot, sent whole.
+  T-fffffffd.png  a background, whole, with its own dots inside the file. The game writes it into the picture in blocks: the program looks each one up
 A tile is enlarged with the neighbours it has most often on the maps of its world, so that the drawing goes on from one tile to the next."""
-import collections, functools, os, sys, zlib
+import collections, functools, os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rayman_gfx as g, dualpass as d
-VERSION = 4      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 5      # raise it when the pictures change: the launcher then makes the pack again
 
 def surroundings(maps, empty=lambda t: not t):
     """for each tile number, the 3 x 3 square of the maps that shows its most usual neighbours, and how often it has each square. A neighbour without
@@ -186,6 +188,65 @@ def join_tiles(joins, arts, hd, say, pool, p0, p1):
     todo = [(a, hd[a], [off.get((a, s)) for s in range(4)]) for a in sorted({a for a, _ in off})]
     hd.update(say.pool(pool.imap_unordered(join, todo), len(todo), (p0 + p1) / 2, p1, 'Finishing: tiles'))
 
+def as_reference(w, h, dots, path):
+    """make a picture of the pack a reference picture: it gets its own dots, which the program looks the game's blocks up in"""
+    with open(path, 'rb') as f: b = f.read()
+    data = struct.pack('<2H', w, h) + dots
+    chunk = struct.pack('>I', len(data)) + b'psRf' + data + struct.pack('>I', zlib.crc32(b'psRf' + data))
+    with open(path.replace('-00000000.png', '-fffffffd.png'), 'wb') as f: f.write(b[:-12] + chunk + b[-12:])     # before IEND
+    os.remove(path)
+
+def backdrop(b):
+    """-> (width, height, its dots row after row) of a background: two bytes, width, height, 0, kind, then strips 64 dots wide. None: something else"""
+    if len(b) < 8: return None
+    w, h = struct.unpack_from('<2H', b, 2)
+    if not w or w % 64 or w > 1024 or not h or h > 512 or len(b) != 8 + w * h * 2: return None
+    return w, h, b''.join(b[at:at + 128] for y in range(h) for at in range(8 + y * 128, 8 + w * h * 2, h * 128))
+
+def layers(b, h):
+    """the rows where the layers of a background begin and end. Each layer scrolls at its own speed, so none may be enlarged into the next. The table is
+    at the head of the file's second part: byte 2 says how many, then 5 numbers each, the first of them the height"""
+    u = struct.unpack_from('<%dH' % min(len(b) // 2, 64), b); at = 4 if u[3] == 0 and u[2] >> 8 == u[2] & 255 else 2; cuts = [0]; y = 0
+    for i in range(at, min(at + 5 * (b[2] - 1), len(u)), 5):
+        y += u[i]
+        if cuts[-1] + 8 <= y <= h - 8: cuts.append(y)             # a layer of a few rows stays with the one above
+    return cuts + [h]
+
+def backdrops(disc, arts, sheets):
+    """the backgrounds behind the levels and the map of the worlds, each one as a sheet of 16 bits"""
+    for name in sorted(disc.files):
+        level = name.startswith('RAY/IMA/FND/') and name.endswith('.XXX')
+        if not level and name != 'RAY/IMA/FND/NWORLD.R16': continue
+        parts = g.blocks(disc.read(name)) if level else [disc.read(name)]; found = backdrop(parts[0])
+        if not found: continue
+        w, h, dots = found; put = {}; cuts = layers(parts[1], h) if level else [0, h]
+        shown = [v or 0x8000 for v in struct.unpack('<%dH' % (w * h), dots)]        # no dot is a hole here: the game copies them into the picture
+        for top, end in zip(cuts, cuts[1:]):
+            put.update({(x, y + top, tw, th): n for (x, y, tw, th), n in d.direct(w, end - top, shown[top * w:end * w], arts).items()})
+        sheets[zlib.crc32(dots)] = dict(w=w, h=h, data=struct.pack('<%dH' % (w * h), *shown), put={(2, None): put},
+                                       index=None, finish=functools.partial(as_reference, w, h, dots))
+
+# The full-screen pictures have no header: their widths, by how their rows follow one another (five were also seen whole in the running game)
+SCREENS = {'CRD/END_01.R16': 320, 'CRD/LANGUE.R16': 320, 'CRD/PIRACY.R16': 320, 'CRD/VAC.XXX': (206, 199, 182, 195, 214, 187), 'CRD/VAC_CLOR.R16': 206,
+           'CRD/VAC_MAR.R16': 195, 'CRD/VAC_MOSR.R16': 182, 'CRD/VAC_RAYR.R16': 187, 'CRD/VAC_SKOR.R16': 199, 'CRD/VAC_TOOR.R16': 214, 'VIG/CONTINUE.R16': 320,
+           'VIG/FND01.R16': 320, 'VIG/FND02.R16': 320, 'VIG/LOGO_UBI.R16': 640, 'VIG/PRE.XXX': (254, 208, 200, 200, 146), 'VIG/PRESENT.R16': 279,
+           'VIG/VIG_01R.R16': 219, 'VIG/VIG_02R.R16': 231, 'VIG/VIG_03R.R16': 257, 'VIG/VIG_04R.R16': 200, 'VIG/VIG_05R.R16': 146, 'VIG/VIG_06R.R16': 203,
+           'VIG/VIG_DRK.R16': 168, 'VIG/VIG_END.R16': 306, 'VIG/VIG_JOE.R16': 162, 'VIG/VIG_MUS.R16': 159, 'VIG/VIG_RAP.R16': 171, 'VIG/VIG_TRZ.R16': 178}
+COPIED = 'CRD/LANGUE.R16', 'CRD/PIRACY.R16', 'VIG/FND01.R16', 'VIG/FND02.R16', 'VIG/LOGO_UBI.R16'   # copied to the screen: a dot of 0 is black there
+
+def screens(disc, arts, sheets):
+    """the full-screen pictures, each one whole as the game sends it"""
+    for name, widths in sorted(SCREENS.items()):
+        if 'RAY/IMA/' + name not in disc.files: continue
+        b = disc.read('RAY/IMA/' + name)
+        for part, w in zip(g.blocks(b), widths) if name.endswith('.XXX') else [(b, widths)]:
+            h = len(part) // (2 * w); crc = zlib.crc32(part)
+            if len(part) != 2 * w * h or crc in sheets: continue
+            px = struct.unpack('<%dH' % (w * h), part)
+            if name in COPIED: px = [v or 0x8000 for v in px]
+            first = len(arts); sheets[crc] = dict(w=w, h=h, data=part, put={(2, None): d.direct(w, h, px, arts)}, index=None)
+            for a in arts[first:]: a.soft = True      # their letters are already smoothed with grey dots: Scale2x makes lumps of them
+
 # The AI's colours are rounded to multiples of 3: one level of 255 away at most, and less memory in the game, which keeps the pictures compressed.
 # 127 is a value of the transparency.
 ROUND = bytes(v if v == 127 else (v + 1) // 3 * 3 for v in range(256))
@@ -202,6 +263,7 @@ def read(source, only, say):
         # a drop has two to 25 dots, too few for the AI: pass 1 rounds it, and the index picture follows the colours of every level
         if 'drop' in s: s['index'] = 1, {(0, 0, 8, 8): len(arts)}; arts.append(d.Art(*s['drop'], small=True))
         s['away'] = {m: d.other_kind(s['w'], s['h'], m, s['kinds'], s['near']) for m in {m for m, _ in s['put']}}
+    if not only: screens(disc, arts, sheets); backdrops(disc, arts, sheets)
     TOOL.blend = functools.partial(join_tiles, joins); return arts, sheets
 
 TOOL = d.Tool('Rayman', 'rayman_hdpack.py', VERSION, 'rayman-texture-replacements', read, __doc__, only=('--levels', 'only these levels, for a test: JUN01,JUN02'), shades=ROUND, thin=True)

@@ -400,11 +400,14 @@ class Art:
     bottom), each None or a list of lines of colours, the nearest first. Or all the colours of the drawing with its surroundings, m texels wide.
     small: too few dots for the AI, pass 1 only. flat: give every part its average colour back after the AI (not for tiles: it shows the joints).
     line: a function(art) that draws the outline in its own way, as outline() cut into rows; None = the usual one. more: free, for the game's tool.
-    follow = 1: the AI's picture too is drawn back to the entries of the palette, so that the sheet's index picture follows every palette (a fade, a
+    A drawing of an index picture (see Tool) has both passes there as well: followed() draws the AI's dots back to the entries of the palette.
+    follow = 1: the same, and every picture of the sheet is made from these entries; the AI's picture too is drawn back to the entries of the palette, so that the sheet's index picture follows every palette (a fade, a
     flash): put may stay empty. follow = 16: the same, for a drawing that takes several palettes of 16, one for each part (the skin of a car):
     px = part * 16 + entry, pal = these palettes one after the other; no dot takes the entry of another part. Not with blend(). Give a palette whose colours differ well: entries that look the same are told apart by the texels around.
-    For a sheet only. kinds: see back(). redraw: the same for one picture a texture, see texture()"""
-    redraw = thin = False; kinds = None
+    For a sheet only. kinds: see back(). redraw: the same for one picture a texture, see texture()
+    soft: small letters or a picture that its maker has already smoothed (grey dots along the strokes). Scale2x makes lumps of these dots: set art.soft = True, pass 1
+    then enlarges the colours by a cubic curve before the AI, and a pack without the AI keeps the drawing as on the disc. Look at both ways before choosing"""
+    redraw = thin = soft = False; kinds = None
     def __init__(self, w, h, px, pal, around=None, m=0, small=False, flat=True, line=None, more=None, follow=0):
         self.w, self.h, self.px, self.pal, self.around, self.m, self.small, self.flat, self.line, self.more, self.follow = w, h, px, pal, around, m, small, flat, line, more, follow
 
@@ -415,7 +418,9 @@ class Tool:
       put = {(mode, palette): {(x, y, w, h): number of the art}}, mode 0: 16 colours, 1: 256, 2: 16 bits a dot, palette None (see direct()),
       index = (mode, {place: number}): the picture that follows every palette, or None. A large drawing covers the small ones; a third value, {place: number}
         too, is laid over all of them (what one skin changes on a drawing that several share),
-      away = {mode: bytes}: see other_kind(); optional)}
+      away = {mode: bytes}: see other_kind(); optional,
+      finish = a function(path) called on each picture of this sheet once it is written, in the worker that wrote it: a smaller file, for one.
+        Defined at the top of a module; optional)}
     only: (option, help) to make a part of the pack, for a test. blend(arts, hd, say, pool, p0, p1): last touch on the AI's pictures, in place.
     shades: 256 bytes, the levels that the AI's pictures keep: fewer take less memory in the game. few: fewer arts than this = not this game
     config: for an engine pack with one picture a texture (replacements/texupload-...): the text of its config.yaml. sheets is then a list of
@@ -443,12 +448,24 @@ def wide(a):
         out += mid; out += [right[k][r] for k in range(e)] if right and 0 <= y < h else [mid[-1]] * e
     return out
 
+def curve(px, w, h):
+    """colours x2 by Catmull-Rom's curve -> RGB rows. px: 15 bit colours without a hole, see fill()"""
+    n = lambda k, m: min(max(k, 0), m - 1); near, far = (-9, 111, 29, -3), (-3, 29, 111, -9)       # a dot of the large picture lies a quarter of a texel away; 128 = 1
+    taps = lambda m: [[(n(i - 1 + k - (not odd), m), q) for k, q in enumerate(near if odd else far)] for i in range(m) for odd in (0, 1)]
+    look = {v: c16(v)[:3] for v in set(px)}; tx, ty = taps(w), taps(h); lines = []
+    for y in range(h):
+        three = []
+        for c in range(3): row = [look[v][c] for v in px[y * w:(y + 1) * w]]; three.append([sum(row[i] * q for i, q in t) for t in tx])
+        lines.append([v for dot in zip(*three) for v in dot])
+    return [bytes([min(max(p + 8192 >> 14, 0), 255) for p in map(sum, zip(*([v * q for v in lines[j]] for j, q in t)))]) for t in ty]
+
 def inside(big, W, a, n, step=1):
     """cut the border off a picture n times larger -> rows"""
     e = edge(a); return [big[(y * W + e * n) * step:(y * W + (e + a.w) * n) * step] for y in range(e * n, (e + a.h) * n)]
 
 def plain(a):
     """pass 1, x4 -> rows of palette indices"""
+    if a.soft: rows = [bytes(v for v in a.px[y * a.w:(y + 1) * a.w] for _ in range(4)) for y in range(a.h) for _ in range(4)]; return Kept(a, rows) if a.follow else rows
     e = edge(a); W, H = a.w + 2 * e, a.h + 2 * e; pal = a.pal
     # a value is an index of the palette, or 1000 + a colour of a neighbour
     val = [1000 + c for c in wide(a)]; own_side = lambda s: not a.m and not (a.around and a.around[s])
@@ -479,7 +496,7 @@ class Kept:
 def back(a, rows):
     """a picture x4 -> its rows of palette entries, each dot inside the part of its own texel. rows: of entries (pass 1), or of RGBA dots (the AI's).
     Only entries that the drawing uses in this part are taken: the others may hold any colour in another palette.
-    a.kinds: a value for each entry; a dot then takes only an entry of the same value as one of the texels around (lamps that have a colour by night only)"""
+    a.kinds: a value for each entry; a dot then takes only an entry of the same value as one of the texels around (lamps that have a colour by night only), and none when all of them are empty in every palette"""
     w, h, px, pal = a.w, a.h, bytes(a.px), a.pal; step = len(rows[0]) // (w * 4); parts = a.follow == 16; part = [v >> 4 if parts else 0 for v in px]
     use = {}; rgb = [c16(c or 0x8000)[:3] for c in pal]; memo = {}; out = []
     for v, q in zip(px, part): use.setdefault(q, set()).add(v)
@@ -488,7 +505,7 @@ def back(a, rows):
     def find(q, near, c):
         """the nearest colour; one that is not in the texels around must be nearer by 6 levels"""
         some = kinds and frozenset(kinds[i] for i in near)
-        if (q, some) not in like: like[q, some] = [i for i in full[q] if not some or kinds[i] in some] or full[q]
+        if (q, some) not in like: like[q, some] = [i for i in full[q] if not some or kinds[i] in some] or (full[q] if void[q] is None else [void[q]])
         one = best.get((q, some, c)) or best.setdefault((q, some, c), min((cost(i, c), i) for i in like[q, some]))
         return one[1] if one[1] in near else min([(cost(i, c), i) for i in near if i in mine[q]] + [(one[0] + 324, one[1])])[1]
     if step == 4:                                     # the AI's dots, as whole words
@@ -528,9 +545,26 @@ def back(a, rows):
         out += [bytes(l) for l in lines]
     return out
 
+def alike(a):
+    """the pairs of entries that look the same in the drawing's own palette, as a table of 256 x 256, or None when there is none. Another palette may
+    tell them apart, and the AI's picture cannot: there the entry of pass 1 stays"""
+    f = lambda c: (c == 0, c & 31, c >> 5 & 31, c >> 10 & 31); use = sorted(set(a.px)); col = {i: f(a.pal[i]) for i in use}; t = bytearray(65536); some = False
+    for n, i in enumerate(use):
+        for j in use[:n]:
+            if col[i][0] == col[j][0] and max(abs(p - q) for p, q in zip(col[i][1:], col[j][1:])) < 2: t[i << 8 | j] = t[j << 8 | i] = some = True
+    return bytes(t) if some else None
+
+def followed(a, dots, one):
+    """the AI's dots of a drawing whose index picture follows every palette -> entries. one: (alike(a), the rows of pass 1), or None"""
+    rows = back(a, dots)
+    if one: same, rows1 = one; rows = [bytes([p if same[e << 8 | p] else e for e, p in zip(r, q)]) for r, q in zip(rows, rows1)]
+    return Kept(a, rows)
+
 def before(a):
     """pass 1 at x2 on the padded colours -> RGB rows for a page of the AI"""
-    e = edge(a); W, H = a.w + 2 * e, a.h + 2 * e; big = scale2x(fill(wide(a), W, H), W, H, nearness(lambda v: v)); tab = {v: c16(v)[:3] for v in set(big)}
+    e = edge(a); W, H = a.w + 2 * e, a.h + 2 * e
+    if a.soft: return curve(fill(wide(a), W, H), W, H)
+    big = scale2x(fill(wide(a), W, H), W, H, nearness(lambda v: v)); tab = {v: c16(v)[:3] for v in set(big)}
     return [b''.join([tab[v] for v in big[y * W * 2:(y + 1) * W * 2]]) for y in range(H * 2)]
 
 def after(job):
@@ -572,15 +606,23 @@ def write_page(job):
     png(path, PAGE, PAGE, bytes(b)); return 1
 
 def read_page(job):
-    """-> [(number, RGBA rows or None when the card returned a damaged picture)]"""
+    """-> [(number, RGBA rows or None when the card returned a damaged picture, the entries for an index picture or None)]
+    index: None, or (what followed() takes, does a picture in one palette use the drawing too?)"""
     src, dst, items = job; W, H, c, b = read_png(dst); sw, sh, sc, sb = read_png(src); out = []
     if (W, H) != (PAGE * 2, PAGE * 2): raise ValueError('unexpected size: ' + dst)
-    for n, a, x, y in items:
+    for n, a, x, y, index in items:
         w, h = (a.w + 2 * edge(a)) * 2, (a.h + 2 * edge(a)) * 2
         cut = lambda d, S, c, m: b''.join(d[((y * m + r) * S + x * m) * c:((y * m + r) * S + (x + w) * m) * c] for r in range(h * m))
         big, small = cut(b, W, c, 2), cut(sb, sw, sc, 1)
-        if c == 4: big = b''.join(big[i:i + 3] for i in range(0, len(big), 4))
-        out.append((n, None if damaged([big[k::3] for k in range(3)], w * 2, (w, h, sc, small), 2 * edge(a)) else Kept(a, back(a, after((a, big)))) if a.follow else after((a, big))))
+        if c == 4:                                                           # a slice for each colour: one object a dot held 300 MB for one large screen
+            o = bytearray(len(big) // 4 * 3)
+            for k in range(3): o[k::3] = big[k::4]
+            big = bytes(o)
+        if damaged([big[k::3] for k in range(3)], w * 2, (w, h, sc, small), 2 * edge(a)): out.append((n, None, None)); continue
+        dots = after((a, big))
+        if a.follow: out.append((n, Kept(a, back(a, dots)), None))
+        elif index: out.append((n, dots if index[1] else False, followed(a, dots, index[0])))
+        else: out.append((n, dots, None))
     return out
 
 def other_kind(w, h, mode, kinds, near=None):
@@ -642,6 +684,7 @@ def texture_1(job):
     for name, pal, semi in names:
         look = pal or a.pal; full = filled([look[i] for i in a.px], w, h); tab = {v: look[v] if v < 256 else full[v - 256] for v in used}; alpha = draw({v: 143 if semi and c & 0x8000 else 255 for v, c in tab.items()})
         if line: alpha = bytes([0 if not m else 127 if semi and m == 2 else v for m, v in zip(line, alpha)])
+        if semi and all(look[i] & 0x8000 for i in set(a.px) if look[i]): alpha = alpha.replace(b'\xff', b'\x8f')   # no opaque dot in the original, so none here: the colour that fills a hole has no bit 15 (Tomb Raider 4's lights had a rim of black dots)
         rgba = bytearray(len(big) * 4); rgba[3::4] = alpha; rgb = {v: c16(c or 0x8000) for v, c in tab.items()}
         for k in range(3): rgba[k::4] = draw({v: c[k] for v, c in rgb.items()})
         write_texture(os.path.join(out, name), a, rgba); alphas.append(zlib.compress(alpha, 1))
@@ -706,13 +749,19 @@ def write_sheet(job):
     if size == 1: v = bytearray(b'\0\0\0\xff' * len(b)); v[::4] = b; b = bytes(v)
     png(path, W, h * 4, b); return 1
 
+def finished(job):
+    """write_sheet, then the sheet's own last step on the file it wrote (a smaller picture, for one)"""
+    finish, sheet = job; made = write_sheet(sheet)
+    if finish: finish(sheet[0])
+    return made
+
 def dyed(rows, pal):
     if isinstance(rows, Kept): return rows         # its colours are given when the sheet is written
     tab = [c16(c) for c in pal]; return [b''.join([tab[v] for v in r]) for r in rows]
 def laid(index, rows): return [(k, rows[n]) for k, n in index[1].items()] + [(k, rows[n], 'over') for over in index[2:] for k, n in over.items()]
 def sheet_job(out, crc, s, mode, pal, put): return os.path.join(out, '%08x-%s.png' % (crc, '00000000' if mode == 2 else 'index' if pal is None else '%08x' % crc_words(pal))), s['w'], s['h'], s['data'], mode, pal, put, pal and s.get('away', {}).get(mode)
 
-def pack_1(arts, sheets, out, say, pool, p0, p1):
+def pack_1(arts, sheets, out, say, pool, p0, p1, last=True):
     """the index pictures, and one picture for each palette that no index picture serves -> the drawings, as rows of palette indices.
     One picture a texture: the pictures -> for each art, (its names, their alphas)"""
     if isinstance(sheets, list):
@@ -721,10 +770,10 @@ def pack_1(arts, sheets, out, say, pool, p0, p1):
         return list(zip(names, say.pool(pool.imap(texture_1, [(a, out, m) for a, m in zip(arts, names)]), len(arts), p0, p1, 'Pass 1: clean-up')))
     rows = say.pool(pool.imap(plain, arts), len(arts), p0, p0 + (p1 - p0) * .8, 'Pass 1: clean-up'); jobs = []
     for crc, s in sheets.items():
-        index = s.get('index')
-        if index: jobs.append(sheet_job(out, crc, s, index[0], None, laid(index, rows)))
-        jobs += [sheet_job(out, crc, s, m, pal, [(k, dyed(rows[n], pal or arts[n].pal)) for k, n in put.items()]) for (m, pal), put in s['put'].items() if not index or m != index[0]]
-    say.pool(pool.imap_unordered(write_sheet, jobs), len(jobs), p0 + (p1 - p0) * .8, p1, 'Pass 1: pictures'); return rows
+        index = s.get('index'); finish = s.get('finish') if last else None       # pass 2 writes these pictures again
+        if index: jobs.append((finish, sheet_job(out, crc, s, index[0], None, laid(index, rows))))
+        jobs += [(finish, sheet_job(out, crc, s, m, pal, [(k, dyed(rows[n], pal or arts[n].pal)) for k, n in put.items()])) for (m, pal), put in s['put'].items() if not index or m != index[0]]
+    say.pool(pool.imap_unordered(finished, jobs), len(jobs), p0 + (p1 - p0) * .8, p1, 'Pass 1: pictures'); return rows
 
 def whole(path):
     """a PNG that was written to its end"""
@@ -742,6 +791,11 @@ def left(folder, names):
 def pack_2(tool, exe, arts, sheets, rows, out, say, tmp, pool, p0, p1, p2, gpu=None, way=None):
     """-> (pictures, damaged drawings, what failed or None, note or None). way: DirectML instead of the Vulkan program, which then is not started at all"""
     src = os.path.join(tmp, 'src'); os.makedirs(src); page = pages(arts); name = lambda i: '%04d.png' % i
+    every = [] if isinstance(sheets, list) else list(sheets.values()); placed = {k for s in every if s.get('index') for places in s['index'][1:] for k in places.values() if not arts[k].follow}
+    coloured = placed if tool.blend else {k for s in every for put in s['put'].values() for k in put.values()}
+    def index(k):                                     # an index picture has both passes too: the AI's dots are drawn back to the entries of the palette
+        if k not in placed: return None
+        same = alike(arts[k]); return same and (same, rows[k]), k in coloured
     stay = os.path.join(os.path.dirname(os.path.abspath(tmp)), 'tools', 'unfinished')      # the AI's pages outlive a run that is stopped: the next one asks only for the others
     names = []; n = len(say.pool(pool.imap_unordered(write_page, [(os.path.join(src, name(i)), [(arts[k], x, y) for k, x, y in p]) for i, p in enumerate(page)]), len(page), p0, p1, 'Preparing pass 2'))
     for i in range(n):                                # a page is known by what is on it
@@ -753,7 +807,7 @@ def pack_2(tool, exe, arts, sheets, rows, out, say, tmp, pool, p0, p1, p2, gpu=N
     else: todo = found[:1] + [c for c in found if c[1] != found[0][1]][:1] or [(None, 'the graphics card')]
     for turn, (card, title) in enumerate(todo):
         if turn: say(p1, 'Pass 2: testing ' + title, True)
-        dst = os.path.join(stay, hashlib.sha256((MODEL + ' ' + title).encode()).hexdigest()[:12]); why = try_card(exe, card, say, tmp); hd = {}
+        dst = os.path.join(stay, hashlib.sha256((MODEL + ' ' + title).encode()).hexdigest()[:12]); why = try_card(exe, card, say, tmp); hd = {}; turned = {}
         if not why:
             have = left(dst, set(names)); done = lambda: len(os.listdir(dst)); say(p1, 'Pass 2: AI' + (': %d of %d pages are there from the run before' % (len(have), n) if have else ''), True)
             ask = os.path.join(tmp, 'ask-%d' % turn); os.makedirs(ask); code, err = 0, ''
@@ -763,13 +817,15 @@ def pack_2(tool, exe, arts, sheets, rows, out, say, tmp, pool, p0, p1, p2, gpu=N
             if LOST.decode() in err: why = 'the graphics card stopped (Vulkan error -4) after %d of %d pictures' % (done(), n)
             elif code or done() != n: why = 'Real-ESRGAN failed (%d of %d pictures): %s' % (done(), n, last(code, err))
             else:
-                for part in say.pool(pool.imap_unordered(read_page, [(os.path.join(src, names[i]), os.path.join(dst, names[i]), [(k, arts[k], x, y) for k, x, y in p]) for i, p in enumerate(page)]), len(page), p2, p2 + (.95 - p2) * .6, 'Finishing'): hd.update(part)
+                for part in say.pool(pool.imap_unordered(read_page, [(os.path.join(src, names[i]), os.path.join(dst, names[i]), [(k, arts[k], x, y, index(k)) for k, x, y in p]) for i, p in enumerate(page)]), len(page), p2, p2 + (.95 - p2) * .6, 'Finishing'):
+                    for k, v, entries in part:
+                        hd[k] = v
+                        if entries: turned[k] = entries
                 bad = sum(v is None for v in hd.values())           # before the kept ones are taken out
                 if bad * 20 > max(len(arts), 20): why = 'the graphics card returned damaged pictures (%d of %d)' % (bad, len(arts))
         if not why: break
         what.append((title, why)); print('pass 2 on %s: %s' % (title, why), file=sys.stderr, flush=True)
     else: shutil.rmtree(stay, ignore_errors=True); return 0, 0, '. '.join('%s: %s' % w for w in what) + ('' if way else '. Pass 2 needs a graphics card with Vulkan or Metal'), None
-    shutil.rmtree(stay, ignore_errors=True)
     if tool.blend: tool.blend(arts, hd, say, pool, p2 + (.95 - p2) * .6, p2 + (.95 - p2) * .7)
     note = '%s was used, because %s failed: %s' % (title, what[0][0], what[0][1]) if what else None
     if isinstance(sheets, list):
@@ -777,13 +833,14 @@ def pack_2(tool, exe, arts, sheets, rows, out, say, tmp, pool, p0, p1, p2, gpu=N
         made = say.pool(pool.imap_unordered(texture_2, jobs), total, p2 + (.95 - p2) * .7, .98, 'Pass 2: pictures'); say.card = title; return sum(made), bad, None, note
     for k, v in hd.items():
         if isinstance(v, Kept): rows[k] = v; hd[k] = None
+    rows = {**dict(enumerate(rows)), **turned}
     def art(k, pal):
         if hd.get(k): return [r.translate(tool.shades) for r in hd[k]] if tool.shades else hd[k]
         return dyed(rows[k], pal or arts[k].pal)
-    jobs = (sheet_job(out, crc, s, m, pal, [(k, art(q, pal)) for k, q in put.items()]) for crc, s in sheets.items() for (m, pal), put in s['put'].items())
+    jobs = ((s.get('finish'), sheet_job(out, crc, s, m, pal, [(k, art(q, pal)) for k, q in put.items()])) for crc, s in sheets.items() for (m, pal), put in s['put'].items())
     again = [(crc, s) for crc, s in sheets.items() if s.get('index') and any(isinstance(rows[n], Kept) for places in s['index'][1:] for n in places.values())]   # their index picture is made from the AI's
-    jobs = itertools.chain(jobs, (sheet_job(out, crc, s, s['index'][0], None, laid(s['index'], rows)) for crc, s in again))
-    total = sum(len(s['put']) for s in sheets.values()) + len(again); say.pool(pool.imap_unordered(write_sheet, jobs), total, p2 + (.95 - p2) * .7, .98, 'Pass 2: pictures'); say.card = title
+    jobs = itertools.chain(jobs, ((s.get('finish'), sheet_job(out, crc, s, s['index'][0], None, laid(s['index'], rows))) for crc, s in again))
+    total = sum(len(s['put']) for s in sheets.values()) + len(again); say.pool(pool.imap_unordered(finished, jobs), total, p2 + (.95 - p2) * .7, .98, 'Pass 2: pictures'); say.card = title
     return total, bad, None, note
 
 def head(tool, out):
@@ -823,9 +880,12 @@ def build(tool, a, say, tmp, pool):
         for x in arts: x.thin = tool.thin
     except (OSError, ValueError, struct.error) as e: sys.exit(str(e))
     if len(arts) < tool.few and not a.only: sys.exit('only %d drawings found: is this %s (Europe)?' % (len(arts), tool.name))
-    rows = pack_1(arts, sheets, new, say, pool, .12, .4 if exe else .97)
+    rows = pack_1(arts, sheets, new, say, pool, .12, .4 if exe else .97, not exe)
     if not exe: return 1, why, again
     n, bad, err, note = pack_2(tool, exe, arts, sheets, rows, new, say, tmp, pool, .4, .5, .75, a.gpu, way)
+    if err:                                           # the pictures of pass 1 are the pack: give them their last step
+        if not isinstance(sheets, list):
+            for f in os.listdir(new): say.check(); finish = sheets[int(f[:8], 16)].get('finish'); finish and finish(os.path.join(new, f))
     if err: return 1, (dml.OFFER if dml and not way and dml.nvidia() else '') + err, False
     note = [note] if note else []
     if bad: note.append('%d of %d drawings came back damaged from the graphics card and keep pass 1' % (bad, len(arts)))
@@ -853,6 +913,7 @@ def main(tool):
             if os.path.isdir(out):                    # pictures that the player changed are kept aside
                 os.rename(out, os.path.join(tmp, 'old') if untouched(tool, a.out) else os.path.join(a.out, 'your-pictures-%d' % time.time()))
             os.rename(new, out); write_ini(tool, a.out, passes, why and passes < 2 and not again, a.gpu, say.card)
+            if passes == 2: shutil.rmtree(os.path.join(a.out, 'tools', 'unfinished'), ignore_errors=True)   # the AI's pages: kept until here, for a run that is stopped
     n = len(os.listdir(out)); text = '%d HD pictures, %s' % (n, 'pass 1 and pass 2 (AI)' + (' on ' + say.card if say.card else '') if passes == 2 else 'pass 1 only')
     if why: text += '. ' + why[:240]
     with open(os.path.join(a.out, 'status.txt'), 'w') as f: f.write(text + '\n')
