@@ -183,7 +183,7 @@ The game can draw its ground, its objects, its characters, its backdrops and its
 are made on your computer, from your own disc: none is in the kit. The films stay original.
 
 1. In the launcher, open **MODS** and turn on **HD Textures (from your disc)**. It is off by default.
-2. Wait for the progress bar, once: about 5 minutes on a Mac mini M4 that has the AI program already, a few more to download it.
+2. Wait for the progress bar, once: 5 to 7 minutes on a Mac mini M4 that has the AI program already, more to download it.
    It needs about 370 MB of disk.
 3. Click **▶ PLAY**.
 
@@ -196,7 +196,7 @@ longer want it.
 
 Good to know:
 
-- The game takes up to 1.7 GB of memory with HD on (0.3.0, Mac mini M4, 20 minutes in the first level), and 0.3 GB with HD off (0.2.2, 4 minutes in the first level).
+- The game takes up to 1.8 GB of memory with HD on (0.3.0, Mac mini M4, 20 minutes in the first level), and 0.3 GB with HD off (0.2.2, 4 minutes in the first level).
 - A script went through all 81 levels in the order of the game. In 70 of them everything that is drawn from a texture was in HD; the lowest of the other 11 is 94.7 %.
   In 7 (1-5, 1-9, 1-12, 2-14, 4-1, 4-8, 5-1) a full-screen picture came up during the count. In 2-10 and 2-12 to 2-15 we think that it is a single dot, which the
   game reads from the picture on screen and not from the disc.

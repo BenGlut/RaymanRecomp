@@ -1,6 +1,6 @@
 # Roadmap
 
-State on 2026-12-28: version 0.2.3. A script played it; no person has yet.
+State on 2026-12-30: version 0.3.0. A script played it; no person has yet.
 
 ## Proven, with where and how
 
@@ -40,6 +40,10 @@ State on 2026-12-28: version 0.2.3. A script played it; no person has yet.
 | 0.2.3 unzipped over the public 0.2.2, itself set up half an hour after the kit was made, the case where an update could keep the old program. The updated program is the one of the fresh setup: same size, 84 bytes differ (build time, identifier, signature). The nine files of saves and settings are the same, the pack is made again by itself (158 s with PLAY; 1010 pictures, 38 changed), the saved game loads, 87544 of 87544 draws HD in level 1-1, nothing interpreted | the same |
 | 0.2.3: a save state made by 0.2.2 loads, level 1-1 goes on | the same |
 | 0.2.3 unzipped over a copy of that 0.2.2 under another name, with a space in it: built (123 s), its window opens, saves and settings the same. Not played after that | the same |
+| 0.3.0: backdrops and full-screen pictures in the HD pack: 1070 pictures (897 with both passes, 173 index pictures with the first), 371 MB, about 7 minutes with the switch | kit of commit b339948, Mac mini M4 |
+| 0.3.0 unzipped over an installed 0.2.3, at the same place and in a renamed folder: the program differs from a fresh setup's in 85 bytes, saves and settings the same (9 files), the pictures made again, the saved game and a save state of 0.2.3 load | the same kit, Mac mini M4 |
+| 0.3.0: a level of each world with its backdrop in HD; HD draws counted in [docs/hd-coverage.json](docs/hd-coverage.json) | the same kit, Mac mini M4 |
+| 0.3.0: 20 minutes in level 1-1 with HD, Rayman put back at the start every 8 s: 19.7 of 19.7 minutes of play, 0 lives lost, 49.77 pictures a second (slowest half minute 49.72), no sound gap while playing, 1083 s of sound heard. The 161 state loads of the test made 88 short breaks in the sound. Memory 1.6 GB at the start, 1.2 at the end, 1.7 at most | the same kit, set up fresh, Mac mini M4, alone, real sound device at volume zero |
 
 Corrected on 2026-12-27: up to 0.2.1 the script pressed the HD switch in the launcher for real, but not PLAY. An option of the test skipped the launcher at that step, so the installed
 program was started directly, with the settings that the launcher had saved. "PLAY shows them" above, the saved game and the 30 minutes are true of the program, not of the button. Pressed for real on 2026-12-27 in the installed public kit of 0.2.1,
@@ -61,6 +65,7 @@ Everything after the start of level 1-2, except the start of Bongo Hills; the en
 
 Each step is finished when it is proven, and written in the table above with where and how.
 
+0. **The five VIG_PR files**: the pictures of PRE.XXX again, one dot short. Find when the game shows them and whether HD takes them.
 1. **Second world**: its start is proven. Left: its first level to the end, and a memory card with this world open, loaded after a restart
    (a game started by password has no card).
 2. **French and German**: the menus and the start of the first level are proven. Left: the texts of the later levels.
