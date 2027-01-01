@@ -1,0 +1,7 @@
+address	name	role	sends a picture	confidence	checked	what it does	sizes	picture
+0x8012B858			unclear	72	no	The subject's handlers reach 8016e86c, which only re-copies an existing VRAM rectangle via MoveImage; no LoadImage/StoreImage call is present.		
+0x8012BC30			unclear	30	no	It builds a rect on the stack and calls 80142ce0 twice with a data pointer and coordinates, without showing what that call does.		
+0x8012BDF0			unclear	72	no	The subject only triggers a copy of an already-present image region inside video memory.		
+0x8012C5A4			unclear	72	no	The subject only triggers a chain that copies an image already inside video memory to a new x,y position.		
+0x8012C848			no	88	no	The subject only triggers a copy of an already-loaded image inside video memory; no picture is sent from main memory.		
+0x8012CF70			unclear	72	no	The subject only calls 8016e86c, which copies an already-loaded VRAM region to another VRAM position; no picture is sent from main memory.		
