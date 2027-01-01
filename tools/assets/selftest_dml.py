@@ -216,7 +216,7 @@ def test_alpha():
         assert all(abs(int(got[y, x]) - want[y][x]) < 1.01 for y in range(14) for x in range(18)) and sum(int(got[y, x]) != int(want[y][x]) for y in range(14) for x in range(18)) < 3
 
 def test_engine(tmp):
-    """tiles, graph and transparency together, on a small made-up model, against the picture made in one piece by levraigreg's reference"""
+    """tiles, graph and transparency together, on a small made-up model, against the picture made in one piece by Gregware-p's reference"""
     ci = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ci')
     if not os.path.isfile(os.path.join(ci, 'reference.py')): return 'no ci/reference.py beside this copy'
     sys.path.insert(0, ci); import reference
