@@ -35,7 +35,7 @@ measured_on = "Apple Silicon Mac (M1 and M4)"
 [systems]
 macos = "played"
 windows = "built"
-linux = "built"
+linux = "starts"
 
 [hd]
 method = "switch"

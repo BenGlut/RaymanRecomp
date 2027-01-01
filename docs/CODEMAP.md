@@ -31,6 +31,9 @@ Version 0.3.0. psxrecomp fb6d3460f9; recomp-ui c40e9d59d1
 ## docs/functions
 - `README.md`: Functions of the game
 
+## docs/validation
+- `2027-01-01-linux-start.md`: Linux startup validation — 1 January 2027
+
 ## mods/plugins
 - `rayman_hd_textures.cpp`: HD Textures (from your disc): before the game starts, make the texture pack with tools/assets/rayman_hdpack.py from the disc the player selected, ...
 

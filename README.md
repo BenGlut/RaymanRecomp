@@ -101,7 +101,9 @@ is not tested. [ROADMAP.md](ROADMAP.md) lists every check and what comes next. T
 |:---:|:---:|:---:|
 | Apple Silicon (M1 or newer) | Windows 10 / 11, 64-bit | x64 |
 | `…-macos-arm64.zip` | `…-windows-x64.zip` | `…-linux-x64.zip` |
-| **Played by a script** | Built from the kit on a Windows 11 PC; the start of the first level played | Built automatically, not yet played |
+| **Played by a script** | Built from the kit on a Windows 11 PC; the start of the first level played | Public v0.3.0 kit built and started on Ubuntu 24.04.5 x64; language menu reached |
+
+The [Linux check of 1 January 2027](docs/validation/2027-01-01-linux-start.md) confirms compilation and startup only. Interactive play, speed, sound, saves, settings and HD were not tested on Linux.
 
 All three are on the **[latest release page](https://github.com/BenGlut/RaymanRecomp/releases/latest)**. Unzip yours into a
 folder of its own, for example `Documents/Rayman`.
